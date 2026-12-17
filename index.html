@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HOCTIENGTRUNGCUNGTRUNG'SGEMINI v4.0 — Luyện Viết Chữ Hán Trên Tablet</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            hanzi: ['"Noto Serif SC"', '"Kaiti SC"', '"STKaiti"', '"KaiTi"', 'serif'],
+          },
+          colors: {
+            paper: {
+              light: '#FAF7F2',
+              card: '#FFFFFF',
+              dark: '#141517',
+              darkCard: '#1E2024',
+            },
+            cinnabar: '#C83E37',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Serif SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Hanzi Writer CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+
+  <style>
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tối ưu vùng viết cảm ứng & bút stylus: tuyệt đối không cuộn hay chọn chữ */
+    .writing-surface {
+      touch-action: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(107, 114, 128, 0.5);
+    }
+
+    /* Hiệu ứng sóng âm khi đang phát */
+    @keyframes soundPulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.6; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .sound-bar {
+      animation: soundPulse 0.7s ease-in-out infinite;
+    }
+    .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+    .sound-bar:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body class="bg-paper-light text-stone-800 dark:bg-paper-dark dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-paper-darkCard/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-cinnabar text-white flex items-center justify-center font-hanzi text-2xl font-bold shadow-sm select-none">
+          汉
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight break-all">HOCTIENGTRUNGCUNGTRUNG'SGEMINI</h1>
+            <span class="px-2 py-0.5 rounded-full bg-cinnabar/15 text-cinnabar text-[10px] sm:text-[11px] font-bold tracking-wide shrink-0">v4.0</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 hidden sm:block">Luyện viết chữ Hán &amp; Phát âm cho Tablet</p>
+        </div>
+      </div>
+
+      <!-- Daily Goal Progress -->
+      <div class="flex items-center gap-2.5 bg-stone-100 dark:bg-stone-800/80 px-3.5 py-1.5 rounded-full border border-stone-200/80 dark:border-stone-700">
+        <span class="text-xs font-medium text-stone-600 dark:text-stone-300">Mục tiêu hôm nay:</span>
+        <div class="w-20 sm:w-28 h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+          <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="dailyProgressText" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">0/8</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btnOpenManager" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-95 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Từ vựng &amp; Đồng bộ</span>
+        </button>
+
+        <button id="btnToggleTheme" title="Chuyển chế độ Sáng / Tối" class="p-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+
+    <!-- LEFT PANEL: VOCABULARY LIST -->
+    <aside id="vocabSidebar" class="lg:col-span-4 flex flex-col bg-paper-card dark:bg-paper-darkCard rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden max-h-[380px] lg:max-h-[calc(100vh-110px)]">
+      <div class="p-3 border-b border-stone-200 dark:border-stone-800 space-y-2.5">
+        <!-- Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="searchInput" type="text" placeholder="Tìm chữ Hán, Pinyin, nghĩa..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-cinnabar focus:bg-white dark:focus:bg-stone-900 outline-none transition" />
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex items-center gap-1 bg-stone-100 dark:bg-stone-800 p-1 rounded-xl text-xs font-semibold">
+          <button data-filter="daily" class="filter-tab flex-1 py-1.5 rounded-lg transition bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white">Hôm nay</button>
+          <button data-filter="all" class="filter-tab flex-1 py-1.5 rounded-lg transition text-stone-600 dark:text-stone-400">Tất cả</button>
+          <button data-filter="unmastered" class="filter-tab flex-1 py-1.5 rounded-lg transition text-stone-600 dark:text-stone-400">Chưa thuộc</button>
+        </div>
+
+        <!-- Level Dropdown & Count -->
+        <div class="flex items-center justify-between gap-2">
+          <select id="levelFilter" class="text-xs font-medium bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2.5 py-1.5 outline-none">
+            <option value="ALL">Tất cả cấp độ</option>
+            <option value="HSK 1">HSK 1</option>
+            <option value="HSK 2">HSK 2</option>
+            <option value="Tùy chỉnh">Tùy chỉnh / Đồng bộ</option>
+          </select>
+          <span id="vocabCountBadge" class="text-xs text-stone-500 dark:text-stone-400 font-medium">0 từ</span>
+        </div>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="vocabListContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+    </aside>
+
+    <!-- RIGHT PANEL: WORD INFO & WRITING PAD -->
+    <section id="writingSection" class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Active Word Info Card -->
+      <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <!-- Hanzi + Pinyin + Meaning -->
+          <div class="flex items-center gap-4">
+            <div id="currentWordHanzi" class="font-hanzi text-4xl sm:text-5xl font-bold text-stone-900 dark:text-white tracking-wider select-text">
+              你好
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="currentWordPinyin" class="text-lg sm:text-xl font-semibold text-cinnabar">nǐ hǎo</span>
+                <span id="currentWordLevel" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">HSK 1</span>
+                <!-- Playing Indicator -->
+                <span id="audioPlayingBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                  <span class="flex items-end gap-0.5 h-3">
+                    <span class="sound-bar w-0.5 h-full bg-amber-600 dark:bg-amber-400 rounded-full"></span>
+                    <span class="sound-bar w-0.5 h-full bg-amber-600 dark:bg-amber-400 rounded-full"></span>
+                    <span class="sound-bar w-0.5 h-full bg-amber-600 dark:bg-amber-400 rounded-full"></span>
+                  </span>
+                  <span>Đang phát</span>
+                </span>
+              </div>
+              <p id="currentWordMeaning" class="text-sm sm:text-base font-medium text-stone-700 dark:text-stone-200 mt-0.5">Xin chào</p>
+              <p id="currentWordNote" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Hán Việt: Nhĩ hảo</p>
+            </div>
+          </div>
+
+          <!-- Audio & Learned Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSpeakNormal" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 active:scale-95 transition text-xs sm:text-sm font-semibold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <span>Phát âm</span>
+            </button>
+
+            <button id="btnSpeakSlow" class="flex items-center gap-1 px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 active:scale-95 transition text-xs sm:text-sm font-semibold">
+              <span>Đọc chậm (0.7x)</span>
+            </button>
+
+            <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-medium cursor-pointer select-none">
+              <input id="chkAutoSpeak" type="checkbox" class="rounded accent-cinnabar w-3.5 h-3.5" />
+              <span>Tự đọc khi đổi từ</span>
+            </label>
+
+            <button id="btnToggleMastered" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span id="masteredBtnText">Đã thuộc</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Character Chips & Prev/Next -->
+        <div class="mt-3 pt-3 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Chọn chữ:</span>
+            <div id="charSelectorContainer" class="flex items-center gap-1.5"></div>
+            <span id="practiceCountBadge" class="ml-1 text-xs text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800 px-2.5 py-1 rounded-lg">
+              Đã luyện: 0 lần
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btnPrevWord" class="px-3.5 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold transition active:scale-95">← Từ trước</button>
+            <button id="btnNextWord" class="px-3.5 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold transition active:scale-95">Từ tiếp →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Writing Studio Card -->
+      <div class="bg-paper-card dark:bg-paper-darkCard rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex flex-col items-center">
+
+        <!-- Mode Switcher & Grid Selector -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2.5 mb-3">
+          <div class="flex bg-stone-100 dark:bg-stone-800 p-1 rounded-xl">
+            <button id="tabStrokeMode" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm">
+              Luyện nét chuẩn
+            </button>
+            <button id="tabFreehandMode" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 dark:text-stone-400">
+              Viết tự do
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-stone-500 dark:text-stone-400 hidden sm:inline">Lưới:</span>
+            <button data-grid="mi" class="grid-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">米字格</button>
+            <button data-grid="tian" class="grid-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">田字格</button>
+            <button data-grid="none" class="grid-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">Trống</button>
+          </div>
+        </div>
+
+        <!-- Pad Size / Multi-character Layout Bar -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-stone-100 dark:border-stone-800">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-stone-500 dark:text-stone-400 font-medium">Khung viết:</span>
+            <button data-layout="square" class="layout-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">1 ô vuông</button>
+            <button data-layout="wide" class="layout-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">Hàng dài (3 ô)</button>
+            <button data-layout="multi" class="layout-btn px-2.5 py-1.5 rounded-lg border font-semibold transition">Bảng lớn (4×2)</button>
+          </div>
+
+          <button id="btnExpandWorkspace" title="Ẩn/hiện cột danh sách để bảng viết rộng tối đa" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span id="expandWorkspaceText">Mở rộng bảng</span>
+          </button>
+        </div>
+
+        <!-- ==================== WRITING PAD (SQUARE / WIDE / MULTI) ==================== -->
+        <div id="writingBoxWrapper" class="relative w-full max-w-[460px] aspect-square rounded-2xl border-2 border-stone-300 dark:border-stone-700 bg-[#FFFDF9] dark:bg-[#1A1C20] shadow-inner overflow-hidden writing-surface transition-all duration-200">
+
+          <!-- Dynamic Calligraphy Grid SVG Overlay (1x1, 3x1, 4x2) -->
+          <svg id="calligraphyGridSvg" class="pointer-events-none absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+
+          <!-- MODE 1: HANZI WRITER -->
+          <div id="hanziWriterContainer" class="absolute inset-0 w-full h-full flex items-center justify-center writing-surface"></div>
+
+          <!-- Stroke Quiz Status -->
+          <div id="quizStatusPill" class="hidden absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold bg-stone-900/85 text-white backdrop-blur-sm pointer-events-none">
+            Đang kiểm tra nét...
+          </div>
+
+          <!-- MODE 2: FREEHAND CANVAS -->
+          <div id="freehandContainer" class="hidden absolute inset-0 w-full h-full writing-surface">
+            <!-- Faint Guide Character Overlay -->
+            <div id="freehandTraceBg" class="absolute inset-0 grid place-items-center pointer-events-none select-none font-hanzi text-stone-300/60 dark:text-stone-600/45 leading-none text-center">
+              你
+            </div>
+            <!-- Canvas -->
+            <canvas id="freehandCanvas" class="absolute inset-0 w-full h-full writing-surface cursor-crosshair"></canvas>
+          </div>
+        </div>
+
+        <!-- CONTROLS: MODE 1 (STROKE ORDER) -->
+        <div id="strokeControls" class="w-full max-w-[540px] mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btnAnimate" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-sm font-semibold transition active:scale-95">
+            <svg class="w-4 h-4 text-cinnabar" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Xem nét mẫu</span>
+          </button>
+
+          <button id="btnQuiz" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cinnabar text-white hover:opacity-90 text-sm font-semibold shadow-sm transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <span>Luyện viết (Quiz)</span>
+          </button>
+
+          <button id="btnToggleOutline" class="px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-sm font-semibold transition active:scale-95">
+            <span>Ẩn chữ mờ</span>
+          </button>
+
+          <button id="btnResetStroke" class="px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-sm font-semibold transition active:scale-95">
+            Làm lại
+          </button>
+        </div>
+
+        <!-- CONTROLS: MODE 2 (FREEHAND) -->
+        <div id="freehandControls" class="hidden w-full max-w-[560px] mt-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <!-- Ink Colors -->
+            <div class="flex items-center gap-2 bg-stone-100 dark:bg-stone-800 px-3 py-1.5 rounded-xl">
+              <button data-color="#1C1917" title="Đen mực" class="ink-color-btn w-6 h-6 rounded-full bg-[#1C1917] ring-2 ring-offset-2 ring-cinnabar dark:ring-offset-stone-800"></button>
+              <button data-color="#C83E37" title="Đỏ son" class="ink-color-btn w-6 h-6 rounded-full bg-[#C83E37]"></button>
+              <button data-color="#1D4ED8" title="Xanh lam" class="ink-color-btn w-6 h-6 rounded-full bg-[#1D4ED8]"></button>
+            </div>
+
+            <!-- Brush Thickness -->
+            <div class="flex items-center gap-2 bg-stone-100 dark:bg-stone-800 px-3 py-1.5 rounded-xl text-xs font-medium">
+              <span>Độ dày:</span>
+              <input id="brushSizeSlider" type="range" min="4" max="24" value="10" class="w-20 sm:w-24 accent-cinnabar" />
+              <span id="brushSizeVal" class="w-5 text-center font-bold">10</span>
+            </div>
+
+            <!-- Ink Opacity -->
+            <div class="flex items-center gap-2 bg-stone-100 dark:bg-stone-800 px-3 py-1.5 rounded-xl text-xs font-medium">
+              <span>Độ đậm:</span>
+              <input id="inkOpacitySlider" type="range" min="20" max="100" value="100" class="w-20 sm:w-24 accent-cinnabar" />
+              <span id="inkOpacityVal" class="w-9 text-center font-bold">100%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <!-- Calligraphy Mode Toggle -->
+            <button id="btnCalligraphyMode" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition active:scale-95">
+              <span id="calligraphyModeText">Nét thanh đậm: BẬT</span>
+            </button>
+
+            <!-- Stylus Only Toggle -->
+            <button id="btnStylusOnly" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition active:scale-95">
+              <span id="stylusOnlyText">Chỉ nhận bút (Stylus Only): TẮT</span>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-center text-stone-500 dark:text-stone-400">
+            Lưu ý: Chế độ "Chỉ nhận bút" chỉ dành cho bút chủ động (Apple Pencil / S-Pen). Hãy giữ TẮT nếu bạn dùng bút cảm ứng thường hoặc ngón tay.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <select id="traceModeSelect" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs sm:text-sm font-semibold border border-stone-200 dark:border-stone-700 outline-none">
+              <option value="char">Chữ mờ: Từng chữ</option>
+              <option value="word">Chữ mờ: Cả từ</option>
+              <option value="none">Chữ mờ: Tắt</option>
+            </select>
+
+            <button id="btnUndoCanvas" title="Hoàn tác (Ctrl+Z)" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs sm:text-sm font-semibold transition active:scale-95">
+              ↩ Hoàn tác (Ctrl+Z)
+            </button>
+
+            <button id="btnRedoCanvas" title="Làm lại (Ctrl+Y / Ctrl+Shift+Z)" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs sm:text-sm font-semibold transition active:scale-95">
+              ↪ Làm lại (Ctrl+Y)
+            </button>
+
+            <button id="btnClearCanvas" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs sm:text-sm font-semibold transition active:scale-95">
+              ✕ Xóa bảng
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: TỪ VỰNG & ĐỒNG BỘ ==================== -->
+  <div id="managerModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-paper-darkCard w-full max-w-2xl max-h-[90vh] rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Từ vựng &amp; Đồng bộ</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400">Hỗ trợ cập nhật từ vựng kèm link âm thanh từ GitHub, Google Sheets hoặc file trên máy</p>
+        </div>
+        <button id="btnCloseManager" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 flex gap-3 border-b border-stone-200 dark:border-stone-800 text-xs sm:text-sm font-semibold">
+        <button data-mtab="sync" class="modal-tab pb-2.5 px-1 border-b-2 border-cinnabar text-cinnabar">Đồng bộ Online</button>
+        <button data-mtab="import" class="modal-tab pb-2.5 px-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400">Nạp file &amp; Nhập nhanh</button>
+        <button data-mtab="backup" class="modal-tab pb-2.5 px-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400">Sao lưu &amp; Cài đặt</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+
+        <!-- TAB 1: ĐỒNG BỘ ONLINE -->
+        <div id="mtab-sync" class="space-y-4">
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold">Link file từ vựng (GitHub `.txt`/`.json` hoặc Google Sheets CSV)</label>
+            <input id="syncUrlInput" type="url" placeholder="https://github.com/user/repo/blob/main/vocab.txt hoặc link CSV..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm outline-none focus:border-cinnabar" />
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">Tự động chuyển link GitHub thường (<code>/blob/</code>) sang link <code>raw.githubusercontent.com</code>.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
+              <input id="chkAutoSync" type="checkbox" class="w-4 h-4 rounded accent-cinnabar" />
+              <span>Tự động cập nhật mỗi khi mở trang</span>
+            </label>
+
+            <button id="btnSyncNow" class="px-4 py-2.5 rounded-xl bg-cinnabar text-white text-sm font-semibold hover:opacity-90 active:scale-95 transition shadow-sm">
+              Đồng bộ ngay
+            </button>
+          </div>
+
+          <div id="syncStatusBox" class="text-xs text-stone-600 dark:text-stone-300 bg-stone-50 dark:bg-stone-800/60 p-3 rounded-xl border border-stone-200/70 dark:border-stone-700/70">
+            Chưa cấu hình đồng bộ. Dán link file từ vựng ở trên rồi bấm "Đồng bộ ngay".
+          </div>
+
+          <div class="bg-amber-50/70 dark:bg-amber-900/15 border border-amber-200/70 dark:border-amber-800/40 rounded-xl p-3.5 text-xs space-y-1.5 text-stone-700 dark:text-stone-300">
+            <p class="font-bold text-amber-800 dark:text-amber-300">Định dạng file hỗ trợ (có kèm âm thanh):</p>
+            <p>• <strong>TXT (khuyên dùng):</strong> <code>Hán tự | Pinyin | Nghĩa | Ghi chú | Link âm thanh</code> (bỏ qua dòng bắt đầu bằng <code>#</code>).</p>
+            <p>• <strong>JSON:</strong> <code>[{"hanzi":"你好","pinyin":"nǐ hǎo","meaning":"Xin chào","note":"Nhĩ hảo","level":"HSK 1","audio":"https://..."}]</code></p>
+            <p>• <strong>Google Sheets CSV:</strong> Các cột <code>hanzi, pinyin, meaning, note, audio, level</code>.</p>
+          </div>
+        </div>
+
+        <!-- TAB 2: NẠP FILE & NHẬP NHANH -->
+        <div id="mtab-import" class="hidden space-y-5">
+          <!-- Direct File Upload -->
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Nạp trực tiếp file từ máy</h3>
+              <button id="btnDownloadSampleTxt" class="text-xs font-semibold text-cinnabar hover:underline">
+                ↓ Tải file mẫu (.txt có âm thanh)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="merge" checked class="accent-cinnabar" />
+                <span>Thêm/cập nhật vào kho hiện tại</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="replace" class="accent-cinnabar" />
+                <span>Thay thế toàn bộ</span>
+              </label>
+            </div>
+
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Chọn file từ máy (.txt / .json / .csv)</span>
+              <input id="fileImportInput" type="file" accept=".txt,.json,.csv" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Quick Paste -->
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold">Dán nhanh danh sách từ vựng</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Mỗi dòng: <code>Hán tự | Pinyin | Nghĩa | Ghi chú | Link âm thanh (tùy chọn)</code></p>
+            <textarea id="bulkInput" rows="5" placeholder="咖啡 | kāfēi | Cà phê | Phiên âm | https://dict.youdao.com/dictvoice?audio=咖啡&le=zh&#10;图书馆 | túshūguǎn | Thư viện | Đồ thư quán" class="w-full p-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs sm:text-sm outline-none border border-transparent focus:border-cinnabar font-mono"></textarea>
+            <button id="btnBulkAdd" class="px-4 py-2.5 rounded-xl bg-cinnabar text-white text-sm font-semibold hover:opacity-90 transition">
+              Nạp danh sách này
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: SAO LƯU & CÀI ĐẶT -->
+        <div id="mtab-backup" class="hidden space-y-5">
+          <!-- Audio Engine Selector -->
+          <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
+            <label class="block text-sm font-semibold">Nguồn phát âm mặc định</label>
+            <select id="audioEngineSelect" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-medium outline-none">
+              <option value="online">Tự động: Link trong file → Online chuẩn (Tự nhiên) → Offline</option>
+              <option value="offline">Chỉ dùng Offline (Giọng máy trình duyệt)</option>
+            </select>
+          </div>
+
+          <!-- Export -->
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold">Xuất kho từ vựng hiện tại</h3>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btnExportTxt" class="px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition">
+                ↓ Xuất file .TXT (có link âm thanh)
+              </button>
+              <button id="btnExportJson" class="px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs sm:text-sm font-semibold transition">
+                ↓ Xuất file .JSON
+              </button>
+            </div>
+          </div>
+
+          <!-- Reset Learned Progress -->
+          <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-red-600 dark:text-red-400">Đặt lại tiến độ học</p>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Đưa tất cả từ về trạng thái chưa thuộc và đặt lại mục tiêu hôm nay</p>
+            </div>
+            <button id="btnResetProgress" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-100 transition">
+              Đặt lại tiến độ
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. KHO TỪ VỰNG KHỞI ĐẦU (KÈM TỪ RIÊNG NGUYỄN THẾ TRUNG & HSK 1-2)
+     * =========================================================================
+     */
+    const makeYoudaoUrl = (hanzi) => `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(hanzi)}&le=zh`;
+
+    // Từ vựng đặc biệt được tự động bảo đảm có mặt trong kho của người dùng
+    const FEATURED_CUSTOM_WORDS = [
+      {
+        id: 'custom_nguyen_the_trung',
+        hanzi: "阮世忠",
+        pinyin: "Ruǎn Shìzhōng",
+        meaning: "Nguyễn Thế Trung",
+        note: "Tên riêng Hán Việt: Nguyễn Thế Trung (cũng có thể viết 阮世中)",
+        level: "Tùy chỉnh",
+        audio: makeYoudaoUrl("阮世忠"),
+        mastered: false,
+        practiceCount: 0
+      }
+    ];
+
+    const STARTER_VOCAB = [
+      // HSK 1 (15 từ)
+      { hanzi: "你好", pinyin: "nǐ hǎo", meaning: "Xin chào", note: "Hán Việt: Nhĩ hảo", level: "HSK 1" },
+      { hanzi: "谢谢", pinyin: "xièxie", meaning: "Cảm ơn", note: "Hán Việt: Tạ tạ", level: "HSK 1" },
+      { hanzi: "学习", pinyin: "xuéxí", meaning: "Học tập", note: "Hán Việt: Học tập", level: "HSK 1" },
+      { hanzi: "中国", pinyin: "Zhōngguó", meaning: "Trung Quốc", note: "Hán Việt: Trung Quốc", level: "HSK 1" },
+      { hanzi: "朋友", pinyin: "péngyou", meaning: "Bạn bè", note: "Hán Việt: Bằng hữu", level: "HSK 1" },
+      { hanzi: "老师", pinyin: "lǎoshī", meaning: "Giáo viên", note: "Hán Việt: Lão sư", level: "HSK 1" },
+      { hanzi: "学生", pinyin: "xuésheng", meaning: "Học sinh, sinh viên", note: "Hán Việt: Học sinh", level: "HSK 1" },
+      { hanzi: "电脑", pinyin: "diànnǎo", meaning: "Máy tính", note: "Hán Việt: Điện não", level: "HSK 1" },
+      { hanzi: "喝茶", pinyin: "hē chá", meaning: "Uống trà", note: "Hán Việt: Hát trà", level: "HSK 1" },
+      { hanzi: "看书", pinyin: "kànshū", meaning: "Đọc sách", note: "Hán Việt: Khán thư", level: "HSK 1" },
+      { hanzi: "明天", pinyin: "míngtiān", meaning: "Ngày mai", note: "Hán Việt: Minh thiên", level: "HSK 1" },
+      { hanzi: "高兴", pinyin: "gāoxìng", meaning: "Vui vẻ, phấn khởi", note: "Hán Việt: Cao hứng", level: "HSK 1" },
+      { hanzi: "天气", pinyin: "tiānqì", meaning: "Thời tiết", note: "Hán Việt: Thiên khí", level: "HSK 1" },
+      { hanzi: "水果", pinyin: "shuǐguǒ", meaning: "Trái cây, hoa quả", note: "Hán Việt: Thủy quả", level: "HSK 1" },
+      { hanzi: "工作", pinyin: "gōngzuò", meaning: "Công việc, làm việc", note: "Hán Việt: Công tác", level: "HSK 1" },
+
+      // HSK 2 (15 từ)
+      { hanzi: "准备", pinyin: "zhǔnbèi", meaning: "Chuẩn bị", note: "Hán Việt: Chuẩn bị", level: "HSK 2" },
+      { hanzi: "旅游", pinyin: "lǚyóu", meaning: "Du lịch", note: "Hán Việt: Lữ du", level: "HSK 2" },
+      { hanzi: "问题", pinyin: "wèntí", meaning: "Vấn đề, câu hỏi", note: "Hán Việt: Vấn đề", level: "HSK 2" },
+      { hanzi: "帮助", pinyin: "bāngzhù", meaning: "Giúp đỡ", note: "Hán Việt: Bang trợ", level: "HSK 2" },
+      { hanzi: "希望", pinyin: "xīwàng", meaning: "Hy vọng", note: "Hán Việt: Hy vọng", level: "HSK 2" },
+      { hanzi: "时间", pinyin: "shíjiān", meaning: "Thời gian", note: "Hán Việt: Thời gian", level: "HSK 2" },
+      { hanzi: "运动", pinyin: "yùndòng", meaning: "Vận động, thể thao", note: "Hán Việt: Vận động", level: "HSK 2" },
+      { hanzi: "休息", pinyin: "xiūxi", meaning: "Nghỉ ngơi", note: "Hán Việt: Hưu tức", level: "HSK 2" },
+      { hanzi: "快乐", pinyin: "kuàilè", meaning: "Vui vẻ, hạnh phúc", note: "Hán Việt: Khoái lạc", level: "HSK 2" },
+      { hanzi: "手机", pinyin: "shǒujī", meaning: "Điện thoại di động", note: "Hán Việt: Thủ cơ", level: "HSK 2" },
+      { hanzi: "咖啡", pinyin: "kāfēi", meaning: "Cà phê", note: "Phiên âm: Coffee", level: "HSK 2" },
+      { hanzi: "身体", pinyin: "shēntǐ", meaning: "Cơ thể, sức khỏe", note: "Hán Việt: Thân thể", level: "HSK 2" },
+      { hanzi: "开始", pinyin: "kāishǐ", meaning: "Bắt đầu", note: "Hán Việt: Khai thủy", level: "HSK 2" },
+      { hanzi: "介绍", pinyin: "jièshào", meaning: "Giới thiệu", note: "Hán Việt: Giới thiệu", level: "HSK 2" },
+      { hanzi: "习惯", pinyin: "xíguàn", meaning: "Thói quen, quen với", note: "Hán Việt: Tập quán", level: "HSK 2" }
+    ].map((item, i) => ({
+      id: 'starter_' + i,
+      ...item,
+      audio: makeYoudaoUrl(item.hanzi),
+      mastered: false,
+      practiceCount: 0
+    }));
+
+    /**
+     * =========================================================================
+     * 2. TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      VOCAB: 'hanzi_studio_vocab_v2',
+      SETTINGS: 'hanzi_studio_settings_v2'
+    };
+
+    const getTodayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    let vocabList = [];
+    let settings = {
+      darkMode: false,
+      gridType: 'mi',
+      padLayout: 'square', // 'square' (1 ô) | 'wide' (hàng dài 3 ô) | 'multi' (bảng lớn 4x2)
+      expandedWorkspace: false,
+      writingMode: 'stroke',
+      stylusOnly: false, // Luôn TẮT mặc định để nhận cả bút thường & ngón tay
+      calligraphyMode: true, // Nét thanh đậm tự nhiên theo tốc độ & lực bút
+      inkOpacity: 100, // Độ đậm nhạt của mực (20 - 100%)
+      inkColor: '#1C1917',
+      brushSize: 10,
+      traceMode: 'char',
+      audioEngine: 'online', // 'online' | 'offline'
+      autoSpeak: false,
+      syncUrl: '',
+      autoSync: false,
+      lastSync: null,
+      dailyGoalCount: 8,
+      dailyDate: '',
+      dailyIds: [],
+      dailyCompletedIds: []
+    };
+
+    let currentFilter = 'daily';
+    let currentLevel = 'ALL';
+    let searchQuery = '';
+    let selectedWordId = null;
+    let selectedCharIndex = 0;
+    let showOutline = true;
+
+    let writerInstance = null;
+    let activeAudioEl = null;
+
+    // Freehand Canvas State (kèm 2 lớp canvas đệm ẩn để chống loang mực & tối ưu hiệu năng)
+    let canvas, ctx;
+    let committedCanvas, committedCtx;
+    let strokeCanvas, strokeCtx;
+    let activePointerId = null;
+    let currentStroke = null;
+    let strokesHistory = []; // [{ color, opacity, points: [{ x, y, w, t }] }]
+    let redoHistory = [];
+
+    function generateId() {
+      return 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function loadData() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (s) settings = { ...settings, ...JSON.parse(s) };
+      } catch (_) {}
+
+      try {
+        const v = localStorage.getItem(STORAGE_KEYS.VOCAB);
+        if (v) vocabList = JSON.parse(v);
+      } catch (_) {}
+
+      if (!Array.isArray(vocabList) || vocabList.length === 0) {
+        vocabList = JSON.parse(JSON.stringify(STARTER_VOCAB));
+        saveVocab();
+      }
+
+      // Tự động bổ sung từ đặc biệt (Nguyễn Thế Trung - 阮世忠) nếu chưa có trong kho lưu cũ
+      let injectedNew = false;
+      for (const fw of FEATURED_CUSTOM_WORDS) {
+        if (!vocabList.some(v => v.hanzi === fw.hanzi)) {
+          vocabList.unshift({ ...fw });
+          injectedNew = true;
+        }
+      }
+      if (injectedNew) saveVocab();
+
+      ensureDailyPack();
+
+      // Đưa 阮世忠 lên đầu danh sách "Hôm nay" nếu mới thêm để bạn thấy ngay lập tức
+      if (injectedNew) {
+        const ntt = vocabList.find(v => v.hanzi === '阮世忠');
+        if (ntt) {
+          if (!settings.dailyIds.includes(ntt.id)) {
+            settings.dailyIds.unshift(ntt.id);
+            saveSettings();
+          }
+          selectedWordId = ntt.id;
+        }
+      }
+    }
+
+    function saveVocab() {
+      try { localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(vocabList)); } catch (_) {}
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch (_) {}
+    }
+
+    function ensureDailyPack(force = false) {
+      const today = getTodayKey();
+      const validIds = new Set(vocabList.map(v => v.id));
+      settings.dailyIds = (settings.dailyIds || []).filter(id => validIds.has(id));
+      settings.dailyCompletedIds = (settings.dailyCompletedIds || []).filter(id => validIds.has(id));
+
+      if (settings.dailyDate !== today || settings.dailyIds.length === 0 || force) {
+        settings.dailyDate = today;
+        settings.dailyCompletedIds = [];
+        const unmastered = vocabList.filter(v => !v.mastered);
+        const pool = unmastered.length >= settings.dailyGoalCount ? unmastered : vocabList;
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        settings.dailyIds = shuffled.slice(0, settings.dailyGoalCount).map(v => v.id);
+        saveSettings();
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-xs`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * =========================================================================
+     * 3. HỆ THỐNG PHÁT ÂM ĐA TẦNG (CUSTOM AUDIO -> YOUDAO ONLINE -> WEB SPEECH)
+     * =========================================================================
+     */
+    function setAudioPlayingUI(isPlaying) {
+      document.getElementById('audioPlayingBadge').classList.toggle('hidden', !isPlaying);
+    }
+
+    function stopAllAudio() {
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.currentTime = 0;
+        } catch (_) {}
+        activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      setAudioPlayingUI(false);
+    }
+
+    function playSpeechSynthesis(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        setAudioPlayingUI(false);
+        showToast('Trình duyệt không hỗ trợ đọc phát âm offline.', 'warning');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = rate;
+        utter.onstart = () => setAudioPlayingUI(true);
+        utter.onend = () => setAudioPlayingUI(false);
+        utter.onerror = () => setAudioPlayingUI(false);
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        setAudioPlayingUI(false);
+      }
+    }
+
+    function playAudioUrl(url, rate, fallbackText) {
+      return new Promise((resolve) => {
+        const audio = new Audio();
+        audio.crossOrigin = 'anonymous';
+        audio.src = url;
+        audio.playbackRate = rate;
+        activeAudioEl = audio;
+
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          if (!ok) {
+            setAudioPlayingUI(false);
+            if (fallbackText) playSpeechSynthesis(fallbackText, rate);
+          }
+          resolve(ok);
+        };
+
+        audio.onplay = () => setAudioPlayingUI(true);
+        audio.onended = () => {
+          setAudioPlayingUI(false);
+          finish(true);
+        };
+        audio.onerror = () => finish(false);
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => finish(false));
+        }
+      });
+    }
+
+    function playWordAudio(word, rate = 1.0) {
+      if (!word || !word.hanzi) return;
+      stopAllAudio();
+
+      // Chế độ chỉ dùng Offline
+      if (settings.audioEngine === 'offline') {
+        playSpeechSynthesis(word.hanzi, rate);
+        return;
+      }
+
+      // 1) Ưu tiên link audio riêng trong từ vựng (nếu có)
+      if (word.audio && word.audio.trim()) {
+        playAudioUrl(word.audio.trim(), rate, word.hanzi);
+        return;
+      }
+
+      // 2) Mặc định Online chuẩn (Youdao TTS) -> tự fallback sang Web Speech nếu mất mạng
+      const youdaoUrl = makeYoudaoUrl(word.hanzi);
+      playAudioUrl(youdaoUrl, rate, word.hanzi);
+    }
+
+    /**
+     * =========================================================================
+     * 4. FIX TRIỆT ĐỂ CANVAS VIẾT TỰ DO CHO TABLET (NÉT THANH ĐẬM + ĐỘ ĐẬM MỰC)
+     * =========================================================================
+     */
+    function initFreehandCanvas() {
+      canvas = document.getElementById('freehandCanvas');
+      ctx = canvas.getContext('2d');
+
+      // Tạo 2 canvas đệm ẩn: committedCanvas lưu các nét đã xong, strokeCanvas vẽ nét hiện tại ở alpha 1.0
+      committedCanvas = document.createElement('canvas');
+      committedCtx = committedCanvas.getContext('2d');
+      strokeCanvas = document.createElement('canvas');
+      strokeCtx = strokeCanvas.getContext('2d');
+
+      // Chặn triệt để thao tác cuộn/zoom của trình duyệt trên Tablet (iOS Safari, Chrome, Samsung Internet)
+      const preventTouch = (e) => {
+        if (e.cancelable) e.preventDefault();
+      };
+      canvas.addEventListener('touchstart', preventTouch, { passive: false });
+      canvas.addEventListener('touchmove', preventTouch, { passive: false });
+
+      // Theo dõi thay đổi kích thước khung viết bằng ResizeObserver
+      const wrapper = document.getElementById('writingBoxWrapper');
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          resizeFreehandCanvas();
+          updateFreehandTrace();
+        });
+        ro.observe(wrapper);
+      }
+      resizeFreehandCanvas();
+
+      // Pointer Down: bắt đầu nét, xóa redoHistory, vẽ ngay chấm đầu tiên lên lớp đệm
+      canvas.addEventListener('pointerdown', (e) => {
+        if (settings.stylusOnly && e.pointerType !== 'pen') return;
+        if (activePointerId !== null) return; // Chỉ theo dõi 1 ngón/bút tại một thời điểm
+
+        if (e.cancelable) e.preventDefault();
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        // Bắt đầu nét mới thì xóa lịch sử làm lại
+        redoHistory = [];
+
+        const pt = extractNormalizedPoint(e, rect, null);
+        const opacityVal = Math.max(0.2, Math.min(1, (Number(settings.inkOpacity) || 100) / 100));
+        currentStroke = {
+          color: settings.inkColor,
+          opacity: opacityVal,
+          points: [pt]
+        };
+        strokesHistory.push(currentStroke);
+        updateUndoRedoUI();
+
+        // Vẽ nét mới trên strokeCtx (alpha 1.0) rồi ghép lên canvas chính theo đúng độ đậm mực
+        strokeCtx.clearRect(0, 0, rect.width, rect.height);
+        drawInitialDot(strokeCtx, pt, currentStroke.color, rect.width, rect.height);
+        compositeActiveStroke(rect.width, rect.height);
+      });
+
+      // Pointer Move: lấy getCoalescedEvents để nét cực mượt trên màn hình 120Hz/stylus
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== activePointerId || !currentStroke) return;
+        if (settings.stylusOnly && e.pointerType !== 'pen') return;
+        if (e.cancelable) e.preventDefault();
+
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+        const pts = currentStroke.points;
+        let hasNewPoint = false;
+
+        for (const ev of events) {
+          const lastPt = pts[pts.length - 1];
+          const pt = extractNormalizedPoint(ev, rect, lastPt);
+          const dx = (pt.x - lastPt.x) * rect.width;
+          const dy = (pt.y - lastPt.y) * rect.height;
+          if (Math.hypot(dx, dy) < 1.2) continue;
+
+          pts.push(pt);
+          drawSmoothSegment(strokeCtx, pts, currentStroke.color, rect.width, rect.height);
+          hasNewPoint = true;
+        }
+
+        if (hasNewPoint) {
+          compositeActiveStroke(rect.width, rect.height);
+        }
+      });
+
+      const endStroke = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        const rect = canvas.getBoundingClientRect();
+        if (currentStroke && rect.width > 0 && rect.height > 0) {
+          // Ghép nét vừa hoàn thành vào committedCanvas đúng 1 lần theo độ đậm mực
+          committedCtx.save();
+          committedCtx.globalAlpha = currentStroke.opacity;
+          committedCtx.drawImage(strokeCanvas, 0, 0, rect.width, rect.height);
+          committedCtx.restore();
+          strokeCtx.clearRect(0, 0, rect.width, rect.height);
+
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          ctx.drawImage(committedCanvas, 0, 0, rect.width, rect.height);
+        }
+        activePointerId = null;
+        currentStroke = null;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+      canvas.addEventListener('lostpointercapture', endStroke);
+    }
+
+    /**
+     * Ghép các nét cũ (committedCanvas) + nét đang kéo (strokeCanvas với globalAlpha) lên canvas chính
+     */
+    function compositeActiveStroke(canvasW, canvasH) {
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.drawImage(committedCanvas, 0, 0, canvasW, canvasH);
+      if (currentStroke) {
+        ctx.save();
+        ctx.globalAlpha = currentStroke.opacity;
+        ctx.drawImage(strokeCanvas, 0, 0, canvasW, canvasH);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Tính tọa độ chuẩn hóa [0..1], timestamp và độ dày nét thanh đậm (Calligraphy Dynamics)
+     */
+    function extractNormalizedPoint(e, rect, prevPt) {
+      const now = performance.now();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const baseWidth = settings.brushSize;
+      let widthPx = baseWidth;
+
+      if (settings.calligraphyMode) {
+        const minW = baseWidth * 0.35;
+        const maxW = baseWidth * 1.3;
+        let velocityWidth = baseWidth;
+
+        if (prevPt) {
+          const dt = Math.max(1, now - prevPt.t);
+          const dist = Math.hypot((x - prevPt.x) * rect.width, (y - prevPt.y) * rect.height);
+          const velocity = dist / dt; // px/ms
+          // Kéo chậm (~0.08 px/ms) -> nét đậm 1.3x; kéo nhanh (~2.2 px/ms) -> nét thanh 0.35x
+          const vNorm = Math.min(1, Math.max(0, (velocity - 0.08) / 2.1));
+          velocityWidth = maxW - vNorm * (maxW - minW);
+        } else {
+          // Điểm đặt bút đầu tiên hơi đậm nhẹ tự nhiên
+          velocityWidth = baseWidth * 1.05;
+        }
+
+        const hasActivePressure = e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0 && e.pressure < 1;
+        let targetWidth = velocityWidth;
+        if (hasActivePressure) {
+          const pressureWidth = minW + e.pressure * (maxW - minW);
+          targetWidth = pressureWidth * 0.65 + velocityWidth * 0.35;
+        }
+
+        // Bộ lọc làm mượt theo hàm mũ (65% độ dày cũ + 35% mục tiêu) giúp nét chuyển đổi êm
+        if (prevPt) {
+          const prevWidthPx = prevPt.w * rect.width;
+          widthPx = prevWidthPx * 0.65 + targetWidth * 0.35;
+        } else {
+          widthPx = targetWidth;
+        }
+      }
+
+      return {
+        x,
+        y,
+        w: widthPx / rect.width, // Chuẩn hóa độ dày theo chiều rộng canvas
+        t: now
+      };
+    }
+
+    function drawInitialDot(targetCtx, pt, color, canvasW, canvasH) {
+      const x = pt.x * canvasW;
+      const y = pt.y * canvasH;
+      const radius = Math.max(1.2, (pt.w * canvasW) / 2);
+
+      targetCtx.beginPath();
+      targetCtx.fillStyle = color;
+      targetCtx.arc(x, y, radius, 0, Math.PI * 2);
+      targetCtx.fill();
+    }
+
+    /**
+     * Vẽ đoạn cong mượt bằng quadraticCurveTo nối điểm giữa
+     */
+    function drawSmoothSegment(targetCtx, pts, color, canvasW, canvasH) {
+      const len = pts.length;
+      if (len < 2) return;
+
+      const pLast = pts[len - 1];
+      const pPrev = pts[len - 2];
+
+      targetCtx.beginPath();
+      targetCtx.strokeStyle = color;
+      targetCtx.lineWidth = Math.max(1.5, ((pLast.w + pPrev.w) / 2) * canvasW);
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
+
+      if (len === 2) {
+        targetCtx.moveTo(pPrev.x * canvasW, pPrev.y * canvasH);
+        targetCtx.lineTo(pLast.x * canvasW, pLast.y * canvasH);
+      } else {
+        const pPrev2 = pts[len - 3];
+        const mid1X = ((pPrev2.x + pPrev.x) / 2) * canvasW;
+        const mid1Y = ((pPrev2.y + pPrev.y) / 2) * canvasH;
+        const mid2X = ((pPrev.x + pLast.x) / 2) * canvasW;
+        const mid2Y = ((pPrev.y + pLast.y) / 2) * canvasH;
+
+        targetCtx.moveTo(mid1X, mid1Y);
+        targetCtx.quadraticCurveTo(pPrev.x * canvasW, pPrev.y * canvasH, mid2X, mid2Y);
+      }
+      targetCtx.stroke();
+    }
+
+    function resizeFreehandCanvas() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const pxW = Math.round(rect.width * dpr);
+      const pxH = Math.round(rect.height * dpr);
+
+      [canvas, committedCanvas, strokeCanvas].forEach((c) => {
+        c.width = pxW;
+        c.height = pxH;
+      });
+      [ctx, committedCtx, strokeCtx].forEach((context) => {
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+
+      redrawAllStrokes();
+    }
+
+    function redrawAllStrokes() {
+      if (!ctx || !canvas || !committedCtx || !strokeCtx) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      committedCtx.clearRect(0, 0, rect.width, rect.height);
+      strokeCtx.clearRect(0, 0, rect.width, rect.height);
+
+      for (const stroke of strokesHistory) {
+        const pts = stroke.points;
+        if (!pts || pts.length === 0) continue;
+
+        strokeCtx.clearRect(0, 0, rect.width, rect.height);
+        drawInitialDot(strokeCtx, pts[0], stroke.color, rect.width, rect.height);
+        for (let i = 2; i <= pts.length; i++) {
+          drawSmoothSegment(strokeCtx, pts.slice(0, i), stroke.color, rect.width, rect.height);
+        }
+
+        // Ghép từng nét hoàn chỉnh lên committedCanvas theo đúng độ đậm nhạt riêng của nét đó
+        committedCtx.save();
+        committedCtx.globalAlpha = typeof stroke.opacity === 'number' ? stroke.opacity : 1;
+        committedCtx.drawImage(strokeCanvas, 0, 0, rect.width, rect.height);
+        committedCtx.restore();
+      }
+
+      strokeCtx.clearRect(0, 0, rect.width, rect.height);
+      ctx.drawImage(committedCanvas, 0, 0, rect.width, rect.height);
+    }
+
+    function updateUndoRedoUI() {
+      const btnUndo = document.getElementById('btnUndoCanvas');
+      const btnRedo = document.getElementById('btnRedoCanvas');
+      if (btnUndo) {
+        const disabled = strokesHistory.length === 0;
+        btnUndo.disabled = disabled;
+        btnUndo.classList.toggle('opacity-45', disabled);
+        btnUndo.classList.toggle('cursor-not-allowed', disabled);
+      }
+      if (btnRedo) {
+        const disabled = redoHistory.length === 0;
+        btnRedo.disabled = disabled;
+        btnRedo.classList.toggle('opacity-45', disabled);
+        btnRedo.classList.toggle('cursor-not-allowed', disabled);
+      }
+    }
+
+    function clearFreehandCanvas() {
+      strokesHistory = [];
+      redoHistory = [];
+      redrawAllStrokes();
+      updateUndoRedoUI();
+    }
+
+    function undoFreehandCanvas() {
+      if (strokesHistory.length === 0) return;
+      const popped = strokesHistory.pop();
+      redoHistory.push(popped);
+      redrawAllStrokes();
+      updateUndoRedoUI();
+    }
+
+    function redoFreehandCanvas() {
+      if (redoHistory.length === 0) return;
+      const restored = redoHistory.pop();
+      strokesHistory.push(restored);
+      redrawAllStrokes();
+      updateUndoRedoUI();
+    }
+
+    function getActiveGridDimensions() {
+      if (settings.writingMode === 'stroke') {
+        return { cols: 1, rows: 1 };
+      }
+      if (settings.padLayout === 'wide') {
+        return { cols: 3, rows: 1 };
+      }
+      if (settings.padLayout === 'multi') {
+        return { cols: 4, rows: 2 };
+      }
+      return { cols: 1, rows: 1 };
+    }
+
+    function updateFreehandTrace() {
+      const traceEl = document.getElementById('freehandTraceBg');
+      const wrapper = document.getElementById('writingBoxWrapper');
+      const word = getCurrentWord();
+      if (!word || settings.traceMode === 'none') {
+        traceEl.innerHTML = '';
+        return;
+      }
+
+      const { cols, rows } = getActiveGridDimensions();
+      const totalCells = cols * rows;
+      const rect = wrapper.getBoundingClientRect();
+      const cellW = rect.width > 0 ? rect.width / cols : 240;
+      const cellH = rect.height > 0 ? rect.height / rows : 240;
+      const cellMin = Math.min(cellW, cellH);
+
+      // Chế độ 1 ô vuông truyền thống
+      if (totalCells === 1) {
+        traceEl.style.gridTemplateColumns = '1fr';
+        traceEl.style.gridTemplateRows = '1fr';
+        if (settings.traceMode === 'word') {
+          const chars = Array.from(word.hanzi);
+          const fontSize = Math.max(48, Math.round((cellMin * 0.8) / Math.max(1, chars.length * 0.62)));
+          traceEl.innerHTML = `<span class="px-2" style="font-size:${fontSize}px">${escapeHtml(word.hanzi)}</span>`;
+        } else {
+          const chars = getHanziChars(word.hanzi);
+          const ch = chars[selectedCharIndex] || chars[0] || '';
+          const fontSize = Math.max(72, Math.round(cellMin * 0.68));
+          traceEl.innerHTML = `<span style="font-size:${fontSize}px">${escapeHtml(ch)}</span>`;
+        }
+        return;
+      }
+
+      // Chế độ khung dài (3x1) & bảng lớn (4x2): đặt từng chữ mờ khớp từng ô tập viết
+      traceEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      traceEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+      const chars = getHanziChars(word.hanzi);
+      const cellFontSize = Math.max(42, Math.round(cellMin * 0.66));
+
+      const cellsHtml = [];
+      for (let i = 0; i < totalCells; i++) {
+        let ch = '';
+        if (settings.traceMode === 'word') {
+          // Hiển thị cả từ theo từng ô từ trái sang phải; các ô còn lại để trống cho người học tự viết
+          ch = chars[i] || '';
+        } else if (settings.traceMode === 'char') {
+          // Hiển thị chữ đang chọn ở ô đầu tiên, các ô còn lại để trống luyện lặp lại
+          ch = i === 0 ? (chars[selectedCharIndex] || chars[0] || '') : '';
+        }
+        cellsHtml.push(
+          `<div class="w-full h-full flex items-center justify-center leading-none" style="font-size:${cellFontSize}px">${escapeHtml(ch)}</div>`
+        );
+      }
+      traceEl.innerHTML = cellsHtml.join('');
+    }
+
+    /**
+     * =========================================================================
+     * 5. CHẾ ĐỘ LUYỆN NÉT CHUẨN (HANZI WRITER)
+     * =========================================================================
+     */
+    function getHanziChars(str) {
+      const chars = Array.from(str || '').filter(ch => /[\u4e00-\u9fff]/.test(ch));
+      return chars.length > 0 ? chars : Array.from(str || '');
+    }
+
+    function initHanziWriter() {
+      const container = document.getElementById('hanziWriterContainer');
+      const statusPill = document.getElementById('quizStatusPill');
+      container.innerHTML = '';
+      statusPill.classList.add('hidden');
+      writerInstance = null;
+
+      const word = getCurrentWord();
+      if (!word) return;
+      const chars = getHanziChars(word.hanzi);
+      const targetChar = chars[selectedCharIndex] || chars[0];
+      if (!targetChar) return;
+
+      if (typeof HanziWriter === 'undefined') {
+        container.innerHTML = `<div class="p-4 text-center text-sm text-red-500">Không thể tải thư viện HanziWriter.</div>`;
+        return;
+      }
+
+      const size = Math.max(200, container.clientWidth || 340);
+      const isDark = document.documentElement.classList.contains('dark');
+
+      try {
+        writerInstance = HanziWriter.create(container, targetChar, {
+          width: size,
+          height: size,
+          padding: Math.round(size * 0.08),
+          showOutline: showOutline,
+          strokeAnimationSpeed: 1.1,
+          delayBetweenStrokes: 180,
+          strokeColor: isDark ? '#F5F5F4' : '#1C1917',
+          radicalColor: '#C83E37',
+          outlineColor: isDark ? '#3F3F46' : '#D6D3D1',
+          drawingColor: '#C83E37',
+          drawingWidth: Math.max(18, Math.round(size * 0.055)),
+          showHintAfterMisses: 2,
+          highlightOnComplete: true,
+          onLoadCharDataError: () => {
+            container.innerHTML = `<div class="p-6 text-center text-sm text-stone-500">Không có dữ liệu nét chuẩn cho "<strong>${escapeHtml(targetChar)}</strong>". Hãy dùng chế độ <strong>Viết tự do</strong>.</div>`;
+          }
+        });
+      } catch (_) {}
+    }
+
+    function startStrokeQuiz() {
+      if (!writerInstance) return;
+      const statusPill = document.getElementById('quizStatusPill');
+      statusPill.textContent = 'Hãy viết theo đúng thứ tự nét...';
+      statusPill.classList.remove('hidden');
+
+      writerInstance.quiz({
+        onMistake: (data) => {
+          statusPill.textContent = `Sai nét (${data.totalMistakes} lỗi) — Sai 2 lần sẽ hiện gợi ý`;
+        },
+        onCorrectStroke: (data) => {
+          statusPill.textContent = `Đúng nét ${data.strokeNum + 1} ✓`;
+        },
+        onComplete: (summary) => {
+          statusPill.textContent = `Hoàn thành! (${summary.totalMistakes} lỗi)`;
+          handleCharPracticeComplete();
+        }
+      });
+    }
+
+    function handleCharPracticeComplete() {
+      const word = getCurrentWord();
+      if (!word) return;
+      const chars = getHanziChars(word.hanzi);
+
+      if (selectedCharIndex < chars.length - 1) {
+        showToast(`Tuyệt vời! Chuyển sang chữ tiếp theo: ${chars[selectedCharIndex + 1]}`, 'success');
+        setTimeout(() => {
+          selectedCharIndex++;
+          renderCurrentWord();
+          startStrokeQuiz();
+        }, 850);
+      } else {
+        word.practiceCount = (word.practiceCount || 0) + 1;
+        if (word.practiceCount >= 3 && !word.mastered) {
+          word.mastered = true;
+          showToast(`Xuất sắc! Bạn đã thuộc từ "${word.hanzi}" 🎉`, 'success');
+        } else {
+          showToast(`Hoàn thành luyện viết "${word.hanzi}"!`, 'success');
+        }
+        if (settings.dailyIds.includes(word.id) && !settings.dailyCompletedIds.includes(word.id)) {
+          settings.dailyCompletedIds.push(word.id);
+          saveSettings();
+          updateDailyProgressUI();
+        }
+        saveVocab();
+        renderVocabList();
+        renderCurrentWord();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. ĐỒNG BỘ ONLINE, NẠP FILE & PARSER (TXT 5 CỘT / JSON / RFC-4180 CSV)
+     * =========================================================================
+     */
+    function normalizeSyncUrl(rawUrl) {
+      let url = rawUrl.trim();
+      // Tự động chuyển link GitHub blob sang raw.githubusercontent.com
+      const ghBlobMatch = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+      if (ghBlobMatch) {
+        url = `https://raw.githubusercontent.com/${ghBlobMatch[1]}/${ghBlobMatch[2]}/${ghBlobMatch[3]}`;
+      }
+      return url;
+    }
+
+    async function syncFromOnlineUrl(rawUrl, isAuto = false) {
+      const statusBox = document.getElementById('syncStatusBox');
+      if (!rawUrl || !rawUrl.trim()) {
+        if (!isAuto) showToast('Vui lòng nhập đường link file từ vựng.', 'warning');
+        return;
+      }
+
+      const normalizedUrl = normalizeSyncUrl(rawUrl);
+      if (normalizedUrl !== rawUrl.trim()) {
+        document.getElementById('syncUrlInput').value = normalizedUrl;
+        settings.syncUrl = normalizedUrl;
+        saveSettings();
+      }
+
+      statusBox.textContent = 'Đang tải dữ liệu từ vựng...';
+      try {
+        const sep = normalizedUrl.includes('?') ? '&' : '?';
+        const fetchUrl = `${normalizedUrl}${sep}_t=${Date.now()}`;
+        const res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+
+        const parsed = parseExternalVocab(text);
+        if (parsed.length === 0) throw new Error('Không tìm thấy từ vựng hợp lệ trong file.');
+
+        const { added, updated } = applyImportedVocab(parsed, 'merge');
+        settings.lastSync = new Date().toLocaleString('vi-VN');
+        saveSettings();
+
+        const msg = `Đồng bộ thành công! Thêm mới ${added} từ, cập nhật ${updated} từ (${settings.lastSync}).`;
+        statusBox.textContent = msg;
+        showToast(msg, 'success');
+      } catch (err) {
+        const msg = `Lỗi đồng bộ: ${err.message}. Hãy kiểm tra link công khai hoặc kết nối mạng.`;
+        statusBox.textContent = msg;
+        if (!isAuto) showToast(msg, 'error');
+      }
+    }
+
+    function applyImportedVocab(items, mode = 'merge') {
+      let added = 0;
+      let updated = 0;
+
+      if (mode === 'replace') {
+        vocabList = items.map(item => ({
+          id: generateId(),
+          hanzi: item.hanzi,
+          pinyin: item.pinyin || '',
+          meaning: item.meaning || '',
+          note: item.note || '',
+          audio: item.audio || '',
+          level: item.level || 'Tùy chỉnh',
+          mastered: false,
+          practiceCount: 0
+        }));
+        added = vocabList.length;
+        selectedWordId = vocabList[0] ? vocabList[0].id : null;
+        ensureDailyPack(true);
+      } else {
+        for (const item of items) {
+          const existing = vocabList.find(v => v.hanzi === item.hanzi);
+          if (existing) {
+            if (item.pinyin) existing.pinyin = item.pinyin;
+            if (item.meaning) existing.meaning = item.meaning;
+            if (item.note) existing.note = item.note;
+            if (item.audio) existing.audio = item.audio;
+            if (item.level) existing.level = item.level;
+            updated++;
+          } else {
+            vocabList.unshift({
+              id: generateId(),
+              hanzi: item.hanzi,
+              pinyin: item.pinyin || '',
+              meaning: item.meaning || '',
+              note: item.note || '',
+              audio: item.audio || '',
+              level: item.level || 'Tùy chỉnh',
+              mastered: false,
+              practiceCount: 0
+            });
+            added++;
+          }
+        }
+      }
+
+      saveVocab();
+      renderVocabList();
+      renderCurrentWord();
+      updateDailyProgressUI();
+      return { added, updated };
+    }
+
+    /**
+     * Phân tích JSON, TXT (5 cột ngăn cách bởi |, bỏ qua dòng #), và RFC-4180 CSV
+     */
+    function parseExternalVocab(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) return [];
+
+      // 1. JSON
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const json = JSON.parse(trimmed);
+          const arr = Array.isArray(json) ? json : (json.vocab || json.data || []);
+          return arr
+            .filter(x => x && x.hanzi)
+            .map(x => ({
+              hanzi: String(x.hanzi).trim(),
+              pinyin: String(x.pinyin || '').trim(),
+              meaning: String(x.meaning || '').trim(),
+              note: String(x.note || '').trim(),
+              audio: String(x.audio || '').trim(),
+              level: String(x.level || 'Tùy chỉnh').trim()
+            }));
+        } catch (_) {}
+      }
+
+      // 2. TXT ngăn cách bằng |
+      if (trimmed.includes('|')) {
+        const lines = trimmed.split(/\r?\n/);
+        const results = [];
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#')) continue;
+          const parts = line.split('|').map(s => s.trim());
+          const hanzi = parts[0] || '';
+          if (!hanzi) continue;
+          results.push({
+            hanzi,
+            pinyin: parts[1] || '',
+            meaning: parts[2] || '',
+            note: parts[3] || '',
+            audio: parts[4] || '',
+            level: parts[5] || 'Tùy chỉnh'
+          });
+        }
+        return results;
+      }
+
+      // 3. RFC-4180 CSV
+      const rows = parseCsvRfc4180(trimmed);
+      const results = [];
+      for (let i = 0; i < rows.length; i++) {
+        const cols = rows[i].map(c => c.trim());
+        if (cols.length === 0 || !cols[0] || cols[0].startsWith('#')) continue;
+        if (i === 0 && /^(hanzi|hán tự|word)$/i.test(cols[0])) continue;
+        results.push({
+          hanzi: cols[0],
+          pinyin: cols[1] || '',
+          meaning: cols[2] || '',
+          note: cols[3] || '',
+          audio: cols[4] || '',
+          level: cols[5] || 'Tùy chỉnh'
+        });
+      }
+      return results;
+    }
+
+    function parseCsvRfc4180(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * =========================================================================
+     * 7. RENDER GIAO DIỆN DANH SÁCH & TỪ HIỆN TẠI
+     * =========================================================================
+     */
+    function getFilteredVocab() {
+      const q = searchQuery.trim().toLowerCase();
+      return vocabList.filter(item => {
+        if (currentFilter === 'daily' && !settings.dailyIds.includes(item.id)) return false;
+        if (currentFilter === 'unmastered' && item.mastered) return false;
+        if (currentLevel !== 'ALL') {
+          if (currentLevel === 'Tùy chỉnh') {
+            if (['HSK 1', 'HSK 2'].includes(item.level)) return false;
+          } else if (item.level !== currentLevel) {
+            return false;
+          }
+        }
+        if (q) {
+          const ok =
+            item.hanzi.toLowerCase().includes(q) ||
+            (item.pinyin || '').toLowerCase().includes(q) ||
+            (item.meaning || '').toLowerCase().includes(q) ||
+            (item.note || '').toLowerCase().includes(q);
+          if (!ok) return false;
+        }
+        return true;
+      });
+    }
+
+    function getCurrentWord() {
+      return vocabList.find(v => v.id === selectedWordId) || vocabList[0] || null;
+    }
+
+    function renderVocabList() {
+      const container = document.getElementById('vocabListContainer');
+      const filtered = getFilteredVocab();
+      document.getElementById('vocabCountBadge').textContent = `${filtered.length} từ`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 px-4 text-stone-400 text-sm">Không có từ vựng nào phù hợp.</div>`;
+        return;
+      }
+
+      if (!selectedWordId || !vocabList.some(v => v.id === selectedWordId)) {
+        selectedWordId = filtered[0].id;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isActive = item.id === selectedWordId;
+        return `
+          <div data-id="${item.id}" class="vocab-item group flex items-center justify-between gap-2 p-2.5 rounded-xl cursor-pointer transition border ${
+            isActive
+              ? 'bg-cinnabar/10 border-cinnabar/50 dark:bg-cinnabar/20'
+              : 'bg-transparent border-transparent hover:bg-stone-100 dark:hover:bg-stone-800/70'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="font-hanzi text-2xl font-bold text-stone-900 dark:text-stone-100 shrink-0 w-14 text-center">
+                ${escapeHtml(item.hanzi)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-cinnabar truncate">${escapeHtml(item.pinyin)}</span>
+                  ${item.mastered ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold">Đã thuộc</span>' : ''}
+                </div>
+                <p class="text-xs text-stone-600 dark:text-stone-300 truncate">${escapeHtml(item.meaning || 'Chưa có nghĩa')}</p>
+              </div>
+            </div>
+            <button data-play="${item.id}" title="Nghe phát âm" class="list-play-btn p-2 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.vocab-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.list-play-btn')) return;
+          selectWord(el.dataset.id);
+        });
+      });
+
+      container.querySelectorAll('.list-play-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const w = vocabList.find(v => v.id === btn.dataset.play);
+          if (w) playWordAudio(w, 1.0);
+        });
+      });
+    }
+
+    function selectWord(id, triggerAutoSpeak = true) {
+      selectedWordId = id;
+      selectedCharIndex = 0;
+      renderVocabList();
+      renderCurrentWord();
+      clearFreehandCanvas();
+      if (triggerAutoSpeak && settings.autoSpeak) {
+        playWordAudio(getCurrentWord(), 1.0);
+      }
+    }
+
+    function renderCurrentWord() {
+      const word = getCurrentWord();
+      if (!word) return;
+
+      document.getElementById('currentWordHanzi').textContent = word.hanzi;
+      document.getElementById('currentWordPinyin').textContent = word.pinyin || '';
+      document.getElementById('currentWordLevel').textContent = word.level || 'Tùy chỉnh';
+      document.getElementById('currentWordMeaning').textContent = word.meaning || '';
+      document.getElementById('currentWordNote').textContent = word.note || '';
+      document.getElementById('practiceCountBadge').textContent = `Đã luyện: ${word.practiceCount || 0} lần`;
+
+      const btnM = document.getElementById('btnToggleMastered');
+      const txtM = document.getElementById('masteredBtnText');
+      if (word.mastered) {
+        btnM.className = 'flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-500 bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-sm';
+        txtM.textContent = 'Đã thuộc';
+      } else {
+        btnM.className = 'flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs sm:text-sm font-semibold transition active:scale-95';
+        txtM.textContent = 'Đánh dấu thuộc';
+      }
+
+      const chars = getHanziChars(word.hanzi);
+      if (selectedCharIndex >= chars.length) selectedCharIndex = 0;
+      const charContainer = document.getElementById('charSelectorContainer');
+      charContainer.innerHTML = chars.map((ch, idx) => `
+        <button data-cidx="${idx}" class="char-select-btn w-10 h-10 rounded-xl font-hanzi text-xl font-bold transition active:scale-95 border ${
+          idx === selectedCharIndex
+            ? 'bg-cinnabar text-white border-cinnabar shadow-sm'
+            : 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700'
+        }">${ch}</button>
+      `).join('');
+
+      charContainer.querySelectorAll('.char-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCharIndex = Number(btn.dataset.cidx);
+          renderCurrentWord();
+          clearFreehandCanvas();
+        });
+      });
+
+      updateFreehandTrace();
+      if (settings.writingMode === 'stroke') initHanziWriter();
+    }
+
+    function updateDailyProgressUI() {
+      const total = Math.max(settings.dailyIds.length, 1);
+      const done = settings.dailyCompletedIds.filter(id => settings.dailyIds.includes(id)).length;
+      document.getElementById('dailyProgressBar').style.width = `${Math.min(100, Math.round((done / total) * 100))}%`;
+      document.getElementById('dailyProgressText').textContent = `${done}/${settings.dailyIds.length}`;
+    }
+
+    /**
+     * =========================================================================
+     * 8. CẬP NHẬT UI THEO CÀI ĐẶT & SỰ KIỆN
+     * =========================================================================
+     */
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!settings.darkMode);
+      if (settings.writingMode === 'stroke') initHanziWriter();
+    }
+
+    function applyGridType() {
+      const svg = document.getElementById('calligraphyGridSvg');
+      const { cols, rows } = getActiveGridDimensions();
+
+      if (settings.gridType === 'none') {
+        svg.classList.add('hidden');
+        svg.innerHTML = '';
+      } else {
+        svg.classList.remove('hidden');
+        const vbW = cols * 100;
+        const vbH = rows * 100;
+        svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+
+        const parts = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = c * 100;
+            const y = r * 100;
+            parts.push(`<rect x="${x + 0.5}" y="${y + 0.5}" width="99" height="99" fill="none" stroke="currentColor" stroke-width="0.9" class="text-cinnabar/35 dark:text-cinnabar/40" />`);
+            parts.push(`<line x1="${x}" y1="${y + 50}" x2="${x + 100}" y2="${y + 50}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2.5,2.5" class="text-cinnabar/35 dark:text-cinnabar/40" />`);
+            parts.push(`<line x1="${x + 50}" y1="${y}" x2="${x + 50}" y2="${y + 100}" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2.5,2.5" class="text-cinnabar/35 dark:text-cinnabar/40" />`);
+            if (settings.gridType === 'mi') {
+              parts.push(`<line x1="${x}" y1="${y}" x2="${x + 100}" y2="${y + 100}" stroke="currentColor" stroke-width="0.5" stroke-dasharray="2.5,2.5" class="text-cinnabar/25 dark:text-cinnabar/30" />`);
+              parts.push(`<line x1="${x + 100}" y1="${y}" x2="${x}" y2="${y + 100}" stroke="currentColor" stroke-width="0.5" stroke-dasharray="2.5,2.5" class="text-cinnabar/25 dark:text-cinnabar/30" />`);
+            }
+          }
+        }
+        svg.innerHTML = parts.join('');
+      }
+
+      document.querySelectorAll('.grid-btn').forEach(btn => {
+        const active = btn.dataset.grid === settings.gridType;
+        btn.className = `grid-btn px-2.5 py-1.5 rounded-lg border font-semibold transition ${
+          active
+            ? 'bg-cinnabar text-white border-cinnabar'
+            : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700'
+        }`;
+      });
+    }
+
+    function applyPadLayout() {
+      const wrapper = document.getElementById('writingBoxWrapper');
+      const isStroke = settings.writingMode === 'stroke';
+      const activeLayout = isStroke ? 'square' : (settings.padLayout || 'square');
+
+      const baseClasses = 'relative w-full rounded-2xl border-2 border-stone-300 dark:border-stone-700 bg-[#FFFDF9] dark:bg-[#1A1C20] shadow-inner overflow-hidden writing-surface transition-all duration-200';
+      if (activeLayout === 'wide') {
+        wrapper.className = `${baseClasses} max-w-full aspect-[3/1] min-h-[180px] sm:min-h-[240px]`;
+      } else if (activeLayout === 'multi') {
+        wrapper.className = `${baseClasses} max-w-full aspect-[2/1] min-h-[280px] sm:min-h-[360px]`;
+      } else {
+        wrapper.className = `${baseClasses} max-w-[460px] aspect-square`;
+      }
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const active = btn.dataset.layout === activeLayout;
+        btn.className = `layout-btn px-2.5 py-1.5 rounded-lg border font-semibold transition ${
+          active
+            ? 'bg-cinnabar text-white border-cinnabar shadow-sm'
+            : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700'
+        }`;
+      });
+
+      applyGridType();
+      requestAnimationFrame(() => {
+        resizeFreehandCanvas();
+        updateFreehandTrace();
+        if (isStroke) initHanziWriter();
+      });
+    }
+
+    function applyWorkspaceExpansion() {
+      const sidebar = document.getElementById('vocabSidebar');
+      const section = document.getElementById('writingSection');
+      const label = document.getElementById('expandWorkspaceText');
+      const expanded = !!settings.expandedWorkspace;
+
+      if (sidebar && section) {
+        sidebar.classList.toggle('lg:hidden', expanded);
+        section.classList.toggle('lg:col-span-8', !expanded);
+        section.classList.toggle('lg:col-span-12', expanded);
+      }
+      if (label) {
+        label.textContent = expanded ? 'Hiện danh sách' : 'Mở rộng bảng';
+      }
+      requestAnimationFrame(() => {
+        resizeFreehandCanvas();
+        updateFreehandTrace();
+      });
+    }
+
+    function applyWritingMode() {
+      const isStroke = settings.writingMode === 'stroke';
+      document.getElementById('hanziWriterContainer').classList.toggle('hidden', !isStroke);
+      document.getElementById('strokeControls').classList.toggle('hidden', !isStroke);
+      document.getElementById('freehandContainer').classList.toggle('hidden', isStroke);
+      document.getElementById('freehandControls').classList.toggle('hidden', isStroke);
+
+      const tabS = document.getElementById('tabStrokeMode');
+      const tabF = document.getElementById('tabFreehandMode');
+      tabS.className = isStroke
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 dark:text-stone-400';
+      tabF.className = !isStroke
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 dark:text-stone-400';
+
+      applyPadLayout();
+    }
+
+    function applyStylusOnlyUI() {
+      const btn = document.getElementById('btnStylusOnly');
+      const txt = document.getElementById('stylusOnlyText');
+      if (settings.stylusOnly) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500 bg-indigo-600 text-white text-xs font-semibold transition active:scale-95';
+        txt.textContent = 'Chỉ nhận bút (Stylus Only): BẬT';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-semibold transition active:scale-95';
+        txt.textContent = 'Chỉ nhận bút (Stylus Only): TẮT';
+      }
+    }
+
+    function applyCalligraphyModeUI() {
+      const btn = document.getElementById('btnCalligraphyMode');
+      const txt = document.getElementById('calligraphyModeText');
+      if (settings.calligraphyMode) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border border-cinnabar bg-cinnabar text-white text-xs font-semibold transition active:scale-95 shadow-sm';
+        txt.textContent = 'Nét thanh đậm: BẬT';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-semibold transition active:scale-95';
+        txt.textContent = 'Nét thanh đậm: TẮT';
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        settings.darkMode = !settings.darkMode;
+        saveSettings();
+        applyTheme();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderVocabList();
+      });
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentFilter = tab.dataset.filter;
+          document.querySelectorAll('.filter-tab').forEach(t => {
+            const active = t.dataset.filter === currentFilter;
+            t.className = `filter-tab flex-1 py-1.5 rounded-lg transition ${
+              active ? 'bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white' : 'text-stone-600 dark:text-stone-400'
+            }`;
+          });
+          renderVocabList();
+        });
+      });
+
+      document.getElementById('levelFilter').addEventListener('change', (e) => {
+        currentLevel = e.target.value;
+        renderVocabList();
+      });
+
+      // Audio buttons
+      document.getElementById('btnSpeakNormal').addEventListener('click', () => playWordAudio(getCurrentWord(), 1.0));
+      document.getElementById('btnSpeakSlow').addEventListener('click', () => playWordAudio(getCurrentWord(), 0.7));
+
+      const chkAutoSpeak = document.getElementById('chkAutoSpeak');
+      chkAutoSpeak.checked = !!settings.autoSpeak;
+      chkAutoSpeak.addEventListener('change', (e) => {
+        settings.autoSpeak = e.target.checked;
+        saveSettings();
+      });
+
+      document.getElementById('btnToggleMastered').addEventListener('click', () => {
+        const word = getCurrentWord();
+        if (!word) return;
+        word.mastered = !word.mastered;
+        if (word.mastered && settings.dailyIds.includes(word.id) && !settings.dailyCompletedIds.includes(word.id)) {
+          settings.dailyCompletedIds.push(word.id);
+          saveSettings();
+          updateDailyProgressUI();
+        }
+        saveVocab();
+        renderVocabList();
+        renderCurrentWord();
+      });
+
+      document.getElementById('btnPrevWord').addEventListener('click', () => navigateWord(-1));
+      document.getElementById('btnNextWord').addEventListener('click', () => navigateWord(1));
+
+      // Mode & Grid
+      document.getElementById('tabStrokeMode').addEventListener('click', () => {
+        settings.writingMode = 'stroke';
+        saveSettings();
+        applyWritingMode();
+      });
+      document.getElementById('tabFreehandMode').addEventListener('click', () => {
+        settings.writingMode = 'freehand';
+        saveSettings();
+        applyWritingMode();
+      });
+
+      document.querySelectorAll('.grid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.gridType = btn.dataset.grid;
+          saveSettings();
+          applyGridType();
+        });
+      });
+
+      // Pad Layout Switcher (1 ô / Hàng dài 3 ô / Bảng lớn 4x2)
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextLayout = btn.dataset.layout;
+          settings.padLayout = nextLayout;
+          if (nextLayout !== 'square' && settings.writingMode !== 'freehand') {
+            settings.writingMode = 'freehand';
+            if (settings.traceMode === 'char') {
+              settings.traceMode = 'word';
+              document.getElementById('traceModeSelect').value = 'word';
+            }
+            showToast('Đã chuyển sang Viết tự do để viết nhiều chữ trên khung lớn!', 'info');
+          }
+          saveSettings();
+          applyWritingMode();
+        });
+      });
+
+      document.getElementById('btnExpandWorkspace').addEventListener('click', () => {
+        settings.expandedWorkspace = !settings.expandedWorkspace;
+        saveSettings();
+        applyWorkspaceExpansion();
+      });
+
+      // Stroke controls
+      document.getElementById('btnAnimate').addEventListener('click', () => {
+        if (writerInstance) {
+          document.getElementById('quizStatusPill').classList.add('hidden');
+          writerInstance.animateCharacter();
+        }
+      });
+      document.getElementById('btnQuiz').addEventListener('click', startStrokeQuiz);
+      document.getElementById('btnToggleOutline').addEventListener('click', (e) => {
+        showOutline = !showOutline;
+        e.currentTarget.querySelector('span').textContent = showOutline ? 'Ẩn chữ mờ' : 'Hiện chữ mờ';
+        if (writerInstance) showOutline ? writerInstance.showOutline() : writerInstance.hideOutline();
+      });
+      document.getElementById('btnResetStroke').addEventListener('click', initHanziWriter);
+
+      // Freehand controls
+      document.getElementById('btnCalligraphyMode').addEventListener('click', () => {
+        settings.calligraphyMode = !settings.calligraphyMode;
+        saveSettings();
+        applyCalligraphyModeUI();
+      });
+
+      document.getElementById('btnStylusOnly').addEventListener('click', () => {
+        settings.stylusOnly = !settings.stylusOnly;
+        saveSettings();
+        applyStylusOnlyUI();
+      });
+
+      const inkBtns = document.querySelectorAll('.ink-color-btn');
+      inkBtns.forEach(btn => {
+        const isSelected = btn.dataset.color === settings.inkColor;
+        btn.classList.toggle('ring-2', isSelected);
+        btn.classList.toggle('ring-offset-2', isSelected);
+        btn.classList.toggle('ring-cinnabar', isSelected);
+        btn.classList.toggle('dark:ring-offset-stone-800', isSelected);
+
+        btn.addEventListener('click', () => {
+          settings.inkColor = btn.dataset.color;
+          saveSettings();
+          inkBtns.forEach(b => b.classList.remove('ring-2', 'ring-offset-2', 'ring-cinnabar', 'dark:ring-offset-stone-800'));
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-cinnabar', 'dark:ring-offset-stone-800');
+        });
+      });
+
+      const slider = document.getElementById('brushSizeSlider');
+      slider.value = settings.brushSize;
+      document.getElementById('brushSizeVal').textContent = settings.brushSize;
+      slider.addEventListener('input', (e) => {
+        settings.brushSize = Number(e.target.value);
+        document.getElementById('brushSizeVal').textContent = settings.brushSize;
+        saveSettings();
+      });
+
+      const opacitySlider = document.getElementById('inkOpacitySlider');
+      const safeOpacity = Math.max(20, Math.min(100, Number(settings.inkOpacity) || 100));
+      settings.inkOpacity = safeOpacity;
+      opacitySlider.value = safeOpacity;
+      document.getElementById('inkOpacityVal').textContent = `${safeOpacity}%`;
+      opacitySlider.addEventListener('input', (e) => {
+        settings.inkOpacity = Number(e.target.value);
+        document.getElementById('inkOpacityVal').textContent = `${settings.inkOpacity}%`;
+        saveSettings();
+      });
+
+      const traceSel = document.getElementById('traceModeSelect');
+      traceSel.value = settings.traceMode;
+      traceSel.addEventListener('change', (e) => {
+        settings.traceMode = e.target.value;
+        saveSettings();
+        updateFreehandTrace();
+      });
+
+      document.getElementById('btnUndoCanvas').addEventListener('click', undoFreehandCanvas);
+      document.getElementById('btnRedoCanvas').addEventListener('click', redoFreehandCanvas);
+      document.getElementById('btnClearCanvas').addEventListener('click', clearFreehandCanvas);
+
+      // Phím tắt toàn cục Ctrl+Z / Cmd+Z (Hoàn tác) & Ctrl+Y / Ctrl+Shift+Z (Làm lại) cho chế độ Viết tự do
+      window.addEventListener('keydown', (e) => {
+        if (settings.writingMode !== 'freehand') return;
+        const modalEl = document.getElementById('managerModal');
+        if (modalEl && !modalEl.classList.contains('hidden')) return;
+
+        const target = e.target;
+        const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+          return;
+        }
+
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+
+        const key = (e.key || '').toLowerCase();
+        const isZ = key === 'z' || e.code === 'KeyZ';
+        const isY = key === 'y' || e.code === 'KeyY';
+
+        if (isZ && !e.shiftKey) {
+          e.preventDefault();
+          undoFreehandCanvas();
+        } else if ((isZ && e.shiftKey) || isY) {
+          e.preventDefault();
+          redoFreehandCanvas();
+        }
+      });
+
+      // Modal
+      const modal = document.getElementById('managerModal');
+      document.getElementById('btnOpenManager').addEventListener('click', () => {
+        document.getElementById('syncUrlInput').value = settings.syncUrl || '';
+        document.getElementById('chkAutoSync').checked = !!settings.autoSync;
+        document.getElementById('audioEngineSelect').value = settings.audioEngine || 'online';
+        if (settings.lastSync) {
+          document.getElementById('syncStatusBox').textContent = `Lần đồng bộ gần nhất: ${settings.lastSync}`;
+        }
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseManager').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      document.querySelectorAll('.modal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.mtab;
+          document.querySelectorAll('.modal-tab').forEach(t => {
+            const active = t.dataset.mtab === target;
+            t.className = `modal-tab pb-2.5 px-1 border-b-2 transition ${
+              active ? 'border-cinnabar text-cinnabar' : 'border-transparent text-stone-500 dark:text-stone-400'
+            }`;
+          });
+          ['sync', 'import', 'backup'].forEach(id => {
+            document.getElementById(`mtab-${id}`).classList.toggle('hidden', id !== target);
+          });
+        });
+      });
+
+      // Sync Online
+      document.getElementById('btnSyncNow').addEventListener('click', () => {
+        settings.syncUrl = document.getElementById('syncUrlInput').value.trim();
+        settings.autoSync = document.getElementById('chkAutoSync').checked;
+        saveSettings();
+        syncFromOnlineUrl(settings.syncUrl, false);
+      });
+      document.getElementById('chkAutoSync').addEventListener('change', (e) => {
+        settings.autoSync = e.target.checked;
+        settings.syncUrl = document.getElementById('syncUrlInput').value.trim();
+        saveSettings();
+      });
+
+      // Download Sample TXT with audio links
+      document.getElementById('btnDownloadSampleTxt').addEventListener('click', () => {
+        const sampleContent = [
+          '# File mẫu cập nhật từ vựng cho HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.0',
+          '# Định dạng: Hán tự | Pinyin | Nghĩa tiếng Việt | Ghi chú | Link âm thanh',
+          '早上好 | zǎoshang hǎo | Chào buổi sáng | Tảo thượng hảo | https://dict.youdao.com/dictvoice?audio=%E6%97%A9%E4%B8%8A%E5%A5%BD&le=zh',
+          '图书馆 | túshūguǎn | Thư viện | Đồ thư quán | https://dict.youdao.com/dictvoice?audio=%E5%9B%BE%E4%B9%A6%E9%A6%86&le=zh',
+          '没关系 | méi guānxi | Không sao đâu | Một quan hệ | https://dict.youdao.com/dictvoice?audio=%E6%B2%A1%E5%85%B3%E7%B3%BB&le=zh',
+          '加油 | jiāyóu | Cố lên | Gia du | https://dict.youdao.com/dictvoice?audio=%E5%8A%A0%E6%B2%B9&le=zh',
+          '漂亮 | piàoliang | Xinh đẹp | Phiếu lượng | https://dict.youdao.com/dictvoice?audio=%E6%BC%82%E4%BA%AE&le=zh'
+        ].join('\n');
+        downloadTextFile('tu_vung_mau_co_am_thanh.txt', sampleContent);
+        showToast('Đã tải file mẫu .txt có link âm thanh!', 'success');
+      });
+
+      // File Import (.txt / .json / .csv)
+      document.getElementById('fileImportInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const parsed = parseExternalVocab(ev.target.result);
+          if (parsed.length === 0) {
+            showToast('Không đọc được từ vựng hợp lệ từ file này.', 'error');
+            return;
+          }
+          const { added, updated } = applyImportedVocab(parsed, mode);
+          showToast(
+            mode === 'replace'
+              ? `Đã thay thế toàn bộ bằng ${added} từ vựng mới!`
+              : `Đã thêm ${added} từ mới, cập nhật ${updated} từ!`,
+            'success'
+          );
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Bulk Paste
+      document.getElementById('btnBulkAdd').addEventListener('click', () => {
+        const raw = document.getElementById('bulkInput').value;
+        const parsed = parseExternalVocab(raw);
+        if (parsed.length === 0) {
+          showToast('Vui lòng dán ít nhất 1 dòng từ vựng hợp lệ.', 'warning');
+          return;
+        }
+        const { added, updated } = applyImportedVocab(parsed, 'merge');
+        document.getElementById('bulkInput').value = '';
+        showToast(`Đã nạp ${added} từ mới, cập nhật ${updated} từ!`, 'success');
+      });
+
+      // Audio Engine Setting
+      document.getElementById('audioEngineSelect').addEventListener('change', (e) => {
+        settings.audioEngine = e.target.value;
+        saveSettings();
+        showToast('Đã lưu cài đặt nguồn phát âm.', 'success');
+      });
+
+      // Export TXT & JSON
+      document.getElementById('btnExportTxt').addEventListener('click', () => {
+        const lines = [
+          '# HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.0 - Kho từ vựng xuất ra',
+          '# Hán tự | Pinyin | Nghĩa | Ghi chú | Link âm thanh'
+        ];
+        for (const v of vocabList) {
+          const audio = v.audio || makeYoudaoUrl(v.hanzi);
+          lines.push(`${v.hanzi} | ${v.pinyin || ''} | ${v.meaning || ''} | ${v.note || ''} | ${audio}`);
+        }
+        downloadTextFile(`hanzi_vocab_${getTodayKey()}.txt`, lines.join('\n'));
+        showToast('Đã xuất file .TXT kèm link âm thanh.', 'success');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        downloadTextFile(`hanzi_vocab_${getTodayKey()}.json`, JSON.stringify(vocabList, null, 2), 'application/json');
+        showToast('Đã xuất file .JSON.', 'success');
+      });
+
+      // Reset Progress
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        vocabList.forEach(v => {
+          v.mastered = false;
+          v.practiceCount = 0;
+        });
+        ensureDailyPack(true);
+        saveVocab();
+        renderVocabList();
+        renderCurrentWord();
+        updateDailyProgressUI();
+        showToast('Đã đặt lại toàn bộ tiến độ học.', 'info');
+      });
+    }
+
+    function navigateWord(delta) {
+      const list = getFilteredVocab();
+      if (list.length === 0) return;
+      const idx = list.findIndex(v => v.id === selectedWordId);
+      const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
+      selectWord(list[nextIdx].id);
+    }
+
+    /**
+     * =========================================================================
+     * 9. KHỞI CHẠY ỨNG DỤNG
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      initFreehandCanvas();
+      bindEvents();
+
+      applyTheme();
+      applyWorkspaceExpansion();
+      applyGridType();
+      applyCalligraphyModeUI();
+      applyStylusOnlyUI();
+      updateUndoRedoUI();
+      updateDailyProgressUI();
+
+      renderVocabList();
+      renderCurrentWord();
+      applyWritingMode();
+
+      if (settings.autoSync && settings.syncUrl) {
+        syncFromOnlineUrl(settings.syncUrl, true);
+      }
+    });
+  </script>
+</body>
+</html>
