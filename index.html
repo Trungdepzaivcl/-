@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HOCTIENGTRUNGCUNGTRUNG'SGEMINI v4.0 — Luyện Viết Chữ Hán Trên Tablet</title>
+  <title>HOCTIENGTRUNGCUNGTRUNG'SGEMINI v4.2 — Luyện Viết Chữ Hán Trên Tablet</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -93,26 +93,41 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight break-all">HOCTIENGTRUNGCUNGTRUNG'SGEMINI</h1>
-            <span class="px-2 py-0.5 rounded-full bg-cinnabar/15 text-cinnabar text-[10px] sm:text-[11px] font-bold tracking-wide shrink-0">v4.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-cinnabar/15 text-cinnabar text-[10px] sm:text-[11px] font-bold tracking-wide shrink-0">v4.2</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 hidden sm:block">Luyện viết chữ Hán &amp; Phát âm cho Tablet</p>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 hidden sm:block">Luyện viết chữ Hán &amp; Lộ trình cá nhân hóa cho Tablet</p>
         </div>
       </div>
 
-      <!-- Daily Goal Progress -->
-      <div class="flex items-center gap-2.5 bg-stone-100 dark:bg-stone-800/80 px-3.5 py-1.5 rounded-full border border-stone-200/80 dark:border-stone-700">
-        <span class="text-xs font-medium text-stone-600 dark:text-stone-300">Mục tiêu hôm nay:</span>
-        <div class="w-20 sm:w-28 h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+      <!-- Stage Progress Pill (Clickable to open Stage Roadmap) -->
+      <button id="btnOpenStagesTop" title="Xem lộ trình các giai đoạn học (Ngày 1, Ngày 2...)" class="flex items-center gap-2.5 bg-stone-100 dark:bg-stone-800/80 hover:bg-stone-200/80 dark:hover:bg-stone-700/80 px-3.5 py-1.5 rounded-full border border-stone-200/80 dark:border-stone-700 transition active:scale-95">
+        <span id="stageProgressLabel" class="text-xs font-semibold text-stone-700 dark:text-stone-200">Ngày 1:</span>
+        <div class="w-16 sm:w-24 h-2 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
           <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
         <span id="dailyProgressText" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">0/8</span>
-      </div>
+      </button>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2">
-        <button id="btnOpenManager" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-95 transition shadow-sm">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Active User Pill & Logout -->
+        <div id="headerUserArea" class="hidden items-center gap-1.5 bg-amber-50 dark:bg-amber-900/25 border border-amber-200/80 dark:border-amber-800/60 pl-2 pr-1.5 py-1 rounded-xl">
+          <div id="headerUserAvatar" class="w-6 h-6 rounded-lg bg-cinnabar text-white text-[11px] font-bold flex items-center justify-center shrink-0">NT</div>
+          <span id="headerUserName" class="text-xs font-bold text-stone-800 dark:text-stone-100 max-w-[110px] truncate">NGUYENTHETRUNG</span>
+          <button id="btnLogout" title="Đăng xuất / Đổi tài khoản" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-stone-800 text-[11px] font-semibold text-stone-600 dark:text-stone-300 hover:text-cinnabar transition active:scale-95">
+            Đổi TK
+          </button>
+        </div>
+
+        <button id="btnOpenStages" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 active:scale-95 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="hidden sm:inline">Giai đoạn</span>
+        </button>
+
+        <button id="btnOpenManager" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-95 transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Từ vựng &amp; Đồng bộ</span>
+          <span class="hidden md:inline">Từ vựng &amp; GitHub</span>
+          <span class="md:hidden">Đồng bộ</span>
         </button>
 
         <button id="btnToggleTheme" title="Chuyển chế độ Sáng / Tối" class="p-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
@@ -136,10 +151,29 @@
         </div>
 
         <!-- Filter Tabs -->
-        <div class="flex items-center gap-1 bg-stone-100 dark:bg-stone-800 p-1 rounded-xl text-xs font-semibold">
-          <button data-filter="daily" class="filter-tab flex-1 py-1.5 rounded-lg transition bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white">Hôm nay</button>
-          <button data-filter="all" class="filter-tab flex-1 py-1.5 rounded-lg transition text-stone-600 dark:text-stone-400">Tất cả</button>
-          <button data-filter="unmastered" class="filter-tab flex-1 py-1.5 rounded-lg transition text-stone-600 dark:text-stone-400">Chưa thuộc</button>
+        <div class="flex items-center gap-1 bg-stone-100 dark:bg-stone-800 p-1 rounded-xl text-[11px] sm:text-xs font-semibold">
+          <button data-filter="daily" class="filter-tab flex-1 py-1.5 px-1 rounded-lg transition bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white">Giai đoạn</button>
+          <button data-filter="pinned" class="filter-tab flex-1 py-1.5 px-1 rounded-lg transition text-stone-600 dark:text-stone-400">Đã ghim</button>
+          <button data-filter="all" class="filter-tab flex-1 py-1.5 px-1 rounded-lg transition text-stone-600 dark:text-stone-400">Tất cả</button>
+          <button data-filter="unmastered" class="filter-tab flex-1 py-1.5 px-1 rounded-lg transition text-stone-600 dark:text-stone-400">Chưa học</button>
+        </div>
+
+        <!-- Stage Selector Bar (hiển thị khi ở tab Giai đoạn) -->
+        <div id="stageSelectorBar" class="space-y-1.5 bg-stone-50 dark:bg-stone-800/60 p-2 rounded-xl border border-stone-200/80 dark:border-stone-700/80">
+          <div class="flex items-center gap-1.5">
+            <select id="stageSelect" class="flex-1 text-xs font-semibold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg px-2 py-1.5 outline-none"></select>
+            <button id="btnQuickNewStage" title="Tạo giai đoạn ngày tiếp theo từ kho từ chưa học" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition active:scale-95 shrink-0">
+              + Ngày mới
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[11px]">
+            <div class="flex items-center gap-1">
+              <button data-stsub="all" class="stage-sub-btn px-2 py-0.5 rounded-md font-semibold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900">Tất cả</button>
+              <button data-stsub="unlearned" class="stage-sub-btn px-2 py-0.5 rounded-md font-semibold text-stone-500 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700">Chưa học</button>
+              <button data-stsub="learned" class="stage-sub-btn px-2 py-0.5 rounded-md font-semibold text-stone-500 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700">Đã học</button>
+            </div>
+            <span id="stageMiniSummary" class="text-stone-500 dark:text-stone-400 font-medium">0/8 đã học</span>
+          </div>
         </div>
 
         <!-- Level Dropdown & Count -->
@@ -148,9 +182,14 @@
             <option value="ALL">Tất cả cấp độ</option>
             <option value="HSK 1">HSK 1</option>
             <option value="HSK 2">HSK 2</option>
-            <option value="Tùy chỉnh">Tùy chỉnh / Đồng bộ</option>
+            <option value="Tùy chỉnh">Tùy chỉnh / GitHub</option>
           </select>
-          <span id="vocabCountBadge" class="text-xs text-stone-500 dark:text-stone-400 font-medium">0 từ</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnRefreshDaily" title="Đổi lại các từ chưa học trong giai đoạn này (tránh lặp)" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition active:scale-95">
+              ↻ Đổi bộ
+            </button>
+            <span id="vocabCountBadge" class="text-xs text-stone-500 dark:text-stone-400 font-medium">0 từ</span>
+          </div>
         </div>
       </div>
 
@@ -203,6 +242,11 @@
               <input id="chkAutoSpeak" type="checkbox" class="rounded accent-cinnabar w-3.5 h-3.5" />
               <span>Tự đọc khi đổi từ</span>
             </label>
+
+            <button id="btnTogglePin" title="Ghim từ này lên đầu danh sách" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              <span id="pinBtnText">Ghim từ</span>
+            </button>
 
             <button id="btnToggleMastered" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -402,8 +446,24 @@
 
         <!-- TAB 1: ĐỒNG BỘ ONLINE -->
         <div id="mtab-sync" class="space-y-4">
+          <!-- Tự động đọc ./vocab.txt cùng thư mục trên GitHub -->
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/15 border border-emerald-200/80 dark:border-emerald-800/50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200 cursor-pointer select-none">
+                <input id="chkAutoSyncLocal" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+                <span>Tự động đọc file <code>vocab.txt</code> trên GitHub khi mở trang</span>
+              </label>
+              <button id="btnSyncLocalNow" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 active:scale-95 transition shadow-sm">
+                Đọc vocab.txt ngay
+              </button>
+            </div>
+            <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+              Chỉ cần tạo/sửa file <code>vocab.txt</code> nằm chung thư mục với <code>index.html</code> trên GitHub. Web sẽ tự tải từ mới, tự động lọc trùng và giữ nguyên các từ bạn đã ghim / đã thuộc.
+            </p>
+          </div>
+
           <div class="space-y-2">
-            <label class="block text-sm font-semibold">Link file từ vựng (GitHub `.txt`/`.json` hoặc Google Sheets CSV)</label>
+            <label class="block text-sm font-semibold">Link file từ vựng ngoài (tùy chọn: GitHub `.txt`/`.json` hoặc Google Sheets CSV)</label>
             <input id="syncUrlInput" type="url" placeholder="https://github.com/user/repo/blob/main/vocab.txt hoặc link CSV..." class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm outline-none focus:border-cinnabar" />
             <p class="text-[11px] text-stone-500 dark:text-stone-400">Tự động chuyển link GitHub thường (<code>/blob/</code>) sang link <code>raw.githubusercontent.com</code>.</p>
           </div>
@@ -411,7 +471,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
               <input id="chkAutoSync" type="checkbox" class="w-4 h-4 rounded accent-cinnabar" />
-              <span>Tự động cập nhật mỗi khi mở trang</span>
+              <span>Tự động cập nhật từ link ngoài mỗi khi mở trang</span>
             </label>
 
             <button id="btnSyncNow" class="px-4 py-2.5 rounded-xl bg-cinnabar text-white text-sm font-semibold hover:opacity-90 active:scale-95 transition shadow-sm">
@@ -420,7 +480,7 @@
           </div>
 
           <div id="syncStatusBox" class="text-xs text-stone-600 dark:text-stone-300 bg-stone-50 dark:bg-stone-800/60 p-3 rounded-xl border border-stone-200/70 dark:border-stone-700/70">
-            Chưa cấu hình đồng bộ. Dán link file từ vựng ở trên rồi bấm "Đồng bộ ngay".
+            Chưa cấu hình đồng bộ. Bạn có thể tạo file <code>vocab.txt</code> cùng thư mục GitHub hoặc dán link ở trên rồi bấm "Đồng bộ ngay".
           </div>
 
           <div class="bg-amber-50/70 dark:bg-amber-900/15 border border-amber-200/70 dark:border-amber-800/40 rounded-xl p-3.5 text-xs space-y-1.5 text-stone-700 dark:text-stone-300">
@@ -498,8 +558,8 @@
           <!-- Reset Learned Progress -->
           <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="text-sm font-semibold text-red-600 dark:text-red-400">Đặt lại tiến độ học</p>
-              <p class="text-xs text-stone-500 dark:text-stone-400">Đưa tất cả từ về trạng thái chưa thuộc và đặt lại mục tiêu hôm nay</p>
+              <p class="text-sm font-semibold text-red-600 dark:text-red-400">Đặt lại tiến độ học của tài khoản này</p>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Đưa tất cả từ về chưa học và tạo lại từ Ngày 1 (không ảnh hưởng tài khoản khác)</p>
             </div>
             <button id="btnResetProgress" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-100 transition">
               Đặt lại tiến độ
@@ -508,6 +568,156 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LỘ TRÌNH HỌC THEO GIAI ĐOẠN (NGÀY 1, NGÀY 2...) ==================== -->
+  <div id="stagesModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-paper-darkCard w-full max-w-3xl max-h-[90vh] rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-lg font-bold">Lộ trình học theo giai đoạn</h2>
+            <span id="stagesModalUserTag" class="px-2.5 py-0.5 rounded-full bg-cinnabar/15 text-cinnabar text-xs font-bold">NGUYENTHETRUNG</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Lưu riêng danh sách từ đã học &amp; chưa học theo từng ngày cho mỗi tài khoản, tự bổ sung từ mới từ GitHub</p>
+        </div>
+        <button id="btnCloseStages" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Personal Overview Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80">
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 font-medium">Tổng kho từ</p>
+            <p id="statTotalWords" class="text-xl font-bold mt-0.5">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/80 dark:border-emerald-800/50">
+            <p class="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">Đã học (Thuộc)</p>
+            <p id="statLearnedWords" class="text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200/80 dark:border-amber-800/50">
+            <p class="text-[11px] text-amber-700 dark:text-amber-300 font-medium">Chưa học</p>
+            <p id="statUnlearnedWords" class="text-xl font-bold text-amber-700 dark:text-amber-400 mt-0.5">0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-200/80 dark:border-indigo-800/50">
+            <p class="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium">Chưa xếp vào ngày</p>
+            <p id="statUnassignedWords" class="text-xl font-bold text-indigo-700 dark:text-indigo-400 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Create New Stage & GitHub Sync Controls -->
+        <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="stageWordCountSelect" class="text-xs sm:text-sm font-semibold">Số từ mỗi ngày:</label>
+            <select id="stageWordCountSelect" class="px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm font-semibold outline-none">
+              <option value="5">5 từ / ngày</option>
+              <option value="8" selected>8 từ / ngày</option>
+              <option value="10">10 từ / ngày</option>
+              <option value="12">12 từ / ngày</option>
+              <option value="15">15 từ / ngày</option>
+              <option value="20">20 từ / ngày</option>
+            </select>
+            <button id="btnCreateNextStage" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-sm">
+              + Tạo Ngày tiếp theo
+            </button>
+          </div>
+
+          <button id="btnPullGithubInStages" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold hover:opacity-90 transition active:scale-95">
+            ↻ Lấy thêm từ GitHub
+          </button>
+        </div>
+
+        <!-- Stages Timeline List -->
+        <div id="stagesTimelineContainer" class="space-y-3"></div>
+
+        <!-- Personal Account Progress Backup / Restore -->
+        <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2.5">
+          <p class="text-xs text-stone-500 dark:text-stone-400">Sao lưu hồ sơ giai đoạn &amp; từ đã học của riêng tài khoản này:</p>
+          <div class="flex items-center gap-2">
+            <button id="btnExportUserProfile" class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold transition">
+              ↓ Xuất hồ sơ (.json)
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-semibold cursor-pointer transition">
+              ↑ Nạp hồ sơ
+              <input id="inputImportUserProfile" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN OVERLAY (ĐĂNG NHẬP TÀI KHOẢN) ==================== -->
+  <div id="authOverlay" class="fixed inset-0 z-[60] bg-paper-light/95 dark:bg-paper-dark/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-paper-darkCard rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-6 sm:p-7 space-y-5">
+      <!-- Brand -->
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-cinnabar text-white flex items-center justify-center font-hanzi text-3xl font-bold shadow-md select-none">
+          汉
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1.5">
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">HOCTIENGTRUNGCUNGTRUNG'SGEMINI</h2>
+            <span class="px-2 py-0.5 rounded-full bg-cinnabar/15 text-cinnabar text-[10px] font-bold">v4.2</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Đăng nhập để lưu tiến độ &amp; giai đoạn học riêng cho từng người</p>
+        </div>
+      </div>
+
+      <!-- Quick Pick Account Chips -->
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Chọn nhanh tài khoản</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-quick-user="NGUYENTHETRUNG" class="quick-account-btn flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/70 hover:border-cinnabar transition text-left active:scale-95">
+            <span class="w-8 h-8 rounded-lg bg-cinnabar text-white text-xs font-bold flex items-center justify-center shrink-0">NT</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">NGUYENTHETRUNG</p>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate">Nguyễn Thế Trung</p>
+            </div>
+          </button>
+          <button type="button" data-quick-user="PHAMHUUNHAN" class="quick-account-btn flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/70 hover:border-cinnabar transition text-left active:scale-95">
+            <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">PN</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">PHAMHUUNHAN</p>
+              <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate">Phạm Hữu Nhân</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-3.5" autocomplete="off">
+        <div class="space-y-1.5">
+          <label for="loginUsername" class="block text-xs font-semibold text-stone-700 dark:text-stone-200">Tên tài khoản</label>
+          <input id="loginUsername" type="text" required placeholder="Nhập NGUYENTHETRUNG hoặc PHAMHUUNHAN" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium outline-none focus:border-cinnabar focus:bg-white dark:focus:bg-stone-900 transition" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-semibold text-stone-700 dark:text-stone-200">Mật khẩu</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required placeholder="•••••••••••••" style="-webkit-text-security: disc;" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium outline-none focus:border-cinnabar focus:bg-white dark:focus:bg-stone-900 transition tracking-widest" />
+            <button type="button" id="btnToggleLoginPwd" title="Ẩn / hiện mật khẩu" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition">
+              <svg id="eyeIconClosed" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+              <svg id="eyeIconOpen" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginErrorBox" class="hidden px-3 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800/50 text-xs font-semibold text-red-600 dark:text-red-400"></div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-cinnabar hover:opacity-95 active:scale-[0.99] text-white text-sm font-bold shadow-md transition">
+          Đăng nhập vào không gian học
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-stone-400 dark:text-stone-500">
+        Mỗi tài khoản lưu độc lập kho từ, trạng thái đã học/chưa học, ghim từ &amp; lộ trình từng ngày.
+      </p>
     </div>
   </div>
 
@@ -533,6 +743,7 @@
         note: "Tên riêng Hán Việt: Nguyễn Thế Trung (cũng có thể viết 阮世中)",
         level: "Tùy chỉnh",
         audio: makeYoudaoUrl("阮世忠"),
+        pinned: false,
         mastered: false,
         practiceCount: 0
       }
@@ -576,48 +787,88 @@
       id: 'starter_' + i,
       ...item,
       audio: makeYoudaoUrl(item.hanzi),
+      pinned: false,
       mastered: false,
       practiceCount: 0
     }));
 
     /**
      * =========================================================================
-     * 2. TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+     * 2. TÀI KHOẢN, LỘ TRÌNH GIAI ĐOẠN & LƯU TRỮ LOCALSTORAGE RIÊNG TỪNG NGƯỜI
      * =========================================================================
      */
-    const STORAGE_KEYS = {
+    const ACCOUNTS = {
+      NGUYENTHETRUNG: {
+        username: 'NGUYENTHETRUNG',
+        displayName: 'Nguyễn Thế Trung',
+        avatar: 'NT',
+        avatarBg: 'bg-cinnabar'
+      },
+      PHAMHUUNHAN: {
+        username: 'PHAMHUUNHAN',
+        displayName: 'Phạm Hữu Nhân',
+        avatar: 'PN',
+        avatarBg: 'bg-indigo-600'
+      }
+    };
+    const TEMP_PASSWORD = 'AIMADEPZAIvcl';
+    const SESSION_KEY = 'hanzi_studio_active_user_v42';
+
+    const LEGACY_STORAGE_KEYS = {
       VOCAB: 'hanzi_studio_vocab_v2',
       SETTINGS: 'hanzi_studio_settings_v2'
     };
+
+    const getUserStorageKeys = (username) => ({
+      VOCAB: `hanzi_studio_u_${username}_vocab_v42`,
+      SETTINGS: `hanzi_studio_u_${username}_settings_v42`,
+      STAGES: `hanzi_studio_u_${username}_stages_v42`
+    });
 
     const getTodayKey = () => {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
-    let vocabList = [];
-    let settings = {
-      darkMode: false,
-      gridType: 'mi',
-      padLayout: 'square', // 'square' (1 ô) | 'wide' (hàng dài 3 ô) | 'multi' (bảng lớn 4x2)
-      expandedWorkspace: false,
-      writingMode: 'stroke',
-      stylusOnly: false, // Luôn TẮT mặc định để nhận cả bút thường & ngón tay
-      calligraphyMode: true, // Nét thanh đậm tự nhiên theo tốc độ & lực bút
-      inkOpacity: 100, // Độ đậm nhạt của mực (20 - 100%)
-      inkColor: '#1C1917',
-      brushSize: 10,
-      traceMode: 'char',
-      audioEngine: 'online', // 'online' | 'offline'
-      autoSpeak: false,
-      syncUrl: '',
-      autoSync: false,
-      lastSync: null,
-      dailyGoalCount: 8,
-      dailyDate: '',
-      dailyIds: [],
-      dailyCompletedIds: []
+    const formatDateVi = (isoDate) => {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
     };
+
+    function createDefaultSettings() {
+      return {
+        darkMode: false,
+        gridType: 'mi',
+        padLayout: 'square', // 'square' (1 ô) | 'wide' (hàng dài 3 ô) | 'multi' (bảng lớn 4x2)
+        expandedWorkspace: false,
+        writingMode: 'stroke',
+        stylusOnly: false, // Luôn TẮT mặc định để nhận cả bút thường & ngón tay
+        calligraphyMode: true, // Nét thanh đậm tự nhiên theo tốc độ & lực bút
+        inkOpacity: 100, // Độ đậm nhạt của mực (20 - 100%)
+        inkColor: '#1C1917',
+        brushSize: 10,
+        traceMode: 'char',
+        audioEngine: 'online', // 'online' | 'offline'
+        autoSpeak: false,
+        autoSyncLocal: true, // Tự động đọc ./vocab.txt nằm chung thư mục trên GitHub
+        syncUrl: '',
+        autoSync: false,
+        lastSync: null,
+        dailyGoalCount: 8,
+        dailyDate: '',
+        dailyIds: [],
+        dailyCompletedIds: [],
+        recentDailyIds: []
+      };
+    }
+
+    let currentUser = null;
+    let vocabList = [];
+    let stagesList = []; // [{ dayNumber, date, targetCount, wordIds: [] }]
+    let selectedStageNumber = 1;
+    let stageSubFilter = 'all'; // 'all' | 'unlearned' | 'learned'
+    let settings = createDefaultSettings();
 
     let currentFilter = 'daily';
     let currentLevel = 'ALL';
@@ -642,70 +893,359 @@
       return 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
     }
 
-    function loadData() {
-      try {
-        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        if (s) settings = { ...settings, ...JSON.parse(s) };
-      } catch (_) {}
+    /**
+     * Chuẩn hóa chuỗi Hán tự (bỏ khoảng trắng thừa & ký tự ẩn) để kiểm tra trùng lặp chính xác
+     */
+    function normalizeHanzi(str) {
+      return String(str || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\s+/g, '')
+        .trim();
+    }
 
-      try {
-        const v = localStorage.getItem(STORAGE_KEYS.VOCAB);
-        if (v) vocabList = JSON.parse(v);
-      } catch (_) {}
+    /**
+     * Khử trùng lặp toàn bộ kho từ vựng (gộp trạng thái đã ghim, đã thuộc và số lần luyện)
+     */
+    function deduplicateVocabList() {
+      const seen = new Map();
+      const unique = [];
+      let removed = 0;
 
-      if (!Array.isArray(vocabList) || vocabList.length === 0) {
-        vocabList = JSON.parse(JSON.stringify(STARTER_VOCAB));
-        saveVocab();
-      }
+      for (const item of vocabList) {
+        if (!item || !item.hanzi) {
+          removed++;
+          continue;
+        }
+        const key = normalizeHanzi(item.hanzi);
+        if (!key) {
+          removed++;
+          continue;
+        }
+        item.hanzi = String(item.hanzi).trim();
+        item.pinned = !!item.pinned;
 
-      // Tự động bổ sung từ đặc biệt (Nguyễn Thế Trung - 阮世忠) nếu chưa có trong kho lưu cũ
-      let injectedNew = false;
-      for (const fw of FEATURED_CUSTOM_WORDS) {
-        if (!vocabList.some(v => v.hanzi === fw.hanzi)) {
-          vocabList.unshift({ ...fw });
-          injectedNew = true;
+        if (seen.has(key)) {
+          const existing = seen.get(key);
+          existing.pinned = existing.pinned || item.pinned;
+          existing.mastered = existing.mastered || !!item.mastered;
+          existing.practiceCount = Math.max(existing.practiceCount || 0, item.practiceCount || 0);
+          if (!existing.pinyin && item.pinyin) existing.pinyin = item.pinyin;
+          if (!existing.meaning && item.meaning) existing.meaning = item.meaning;
+          if (!existing.note && item.note) existing.note = item.note;
+          if (!existing.audio && item.audio) existing.audio = item.audio;
+          removed++;
+        } else {
+          seen.set(key, item);
+          unique.push(item);
         }
       }
-      if (injectedNew) saveVocab();
 
-      ensureDailyPack();
-
-      // Đưa 阮世忠 lên đầu danh sách "Hôm nay" nếu mới thêm để bạn thấy ngay lập tức
-      if (injectedNew) {
-        const ntt = vocabList.find(v => v.hanzi === '阮世忠');
-        if (ntt) {
-          if (!settings.dailyIds.includes(ntt.id)) {
-            settings.dailyIds.unshift(ntt.id);
-            saveSettings();
-          }
-          selectedWordId = ntt.id;
-        }
+      if (removed > 0) {
+        vocabList = unique;
       }
+      return removed;
     }
 
     function saveVocab() {
-      try { localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(vocabList)); } catch (_) {}
+      if (!currentUser) return;
+      try {
+        const keys = getUserStorageKeys(currentUser.username);
+        localStorage.setItem(keys.VOCAB, JSON.stringify(vocabList));
+      } catch (_) {}
     }
 
     function saveSettings() {
-      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings)); } catch (_) {}
+      if (!currentUser) return;
+      try {
+        const keys = getUserStorageKeys(currentUser.username);
+        localStorage.setItem(keys.SETTINGS, JSON.stringify(settings));
+      } catch (_) {}
+    }
+
+    function saveStages() {
+      if (!currentUser) return;
+      try {
+        const keys = getUserStorageKeys(currentUser.username);
+        localStorage.setItem(keys.STAGES, JSON.stringify(stagesList));
+      } catch (_) {}
+    }
+
+    function loadUserData(username) {
+      const keys = getUserStorageKeys(username);
+      settings = createDefaultSettings();
+      vocabList = [];
+      stagesList = [];
+      selectedWordId = null;
+      selectedCharIndex = 0;
+      stageSubFilter = 'all';
+
+      let hasUserSettings = false;
+      try {
+        const s = localStorage.getItem(keys.SETTINGS);
+        if (s) {
+          settings = { ...settings, ...JSON.parse(s) };
+          hasUserSettings = true;
+        }
+      } catch (_) {}
+
+      let hasUserVocab = false;
+      try {
+        const v = localStorage.getItem(keys.VOCAB);
+        if (v) {
+          vocabList = JSON.parse(v);
+          hasUserVocab = Array.isArray(vocabList) && vocabList.length > 0;
+        }
+      } catch (_) {}
+
+      try {
+        const st = localStorage.getItem(keys.STAGES);
+        if (st) {
+          const parsedSt = JSON.parse(st);
+          if (Array.isArray(parsedSt)) stagesList = parsedSt;
+        }
+      } catch (_) {}
+
+      // Kế thừa dữ liệu cũ (v4.1) cho tài khoản NGUYENTHETRUNG trong lần đăng nhập đầu tiên
+      if (username === 'NGUYENTHETRUNG' && !hasUserVocab) {
+        try {
+          const legacyV = localStorage.getItem(LEGACY_STORAGE_KEYS.VOCAB);
+          if (legacyV) {
+            const parsedLegacy = JSON.parse(legacyV);
+            if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+              vocabList = parsedLegacy;
+              hasUserVocab = true;
+            }
+          }
+          if (!hasUserSettings) {
+            const legacyS = localStorage.getItem(LEGACY_STORAGE_KEYS.SETTINGS);
+            if (legacyS) settings = { ...settings, ...JSON.parse(legacyS) };
+          }
+        } catch (_) {}
+      }
+
+      if (!Array.isArray(vocabList) || vocabList.length === 0) {
+        vocabList = JSON.parse(JSON.stringify(STARTER_VOCAB));
+      }
+
+      deduplicateVocabList();
+
+      // Đảm bảo có từ đặc biệt (Nguyễn Thế Trung - 阮世忠)
+      for (const fw of FEATURED_CUSTOM_WORDS) {
+        const fwKey = normalizeHanzi(fw.hanzi);
+        if (!vocabList.some(v => normalizeHanzi(v.hanzi) === fwKey)) {
+          vocabList.unshift({ ...fw });
+        }
+      }
+
+      saveVocab();
+      ensureStagesInitialized();
+      saveSettings();
+      saveStages();
+    }
+
+    /**
+     * Khởi tạo & dọn dẹp hệ thống Giai đoạn (Ngày 1, Ngày 2, ...) cho người dùng hiện tại
+     */
+    function getAllAssignedWordIds() {
+      const assigned = new Set();
+      for (const st of stagesList) {
+        for (const id of (st.wordIds || [])) {
+          assigned.add(id);
+        }
+      }
+      return assigned;
+    }
+
+    function pickWordsForNewStage(count, excludeIds = new Set()) {
+      const goal = Math.max(1, Number(count) || 8);
+      const assigned = getAllAssignedWordIds();
+
+      // Ưu tiên 1: Từ chưa từng xếp vào giai đoạn nào & chưa thuộc (ưu tiên từ mới từ GitHub lên đầu)
+      const freshUnmastered = vocabList.filter(v => !assigned.has(v.id) && !v.mastered && !excludeIds.has(v.id));
+      // Ưu tiên 2: Từ chưa từng xếp vào giai đoạn nào (kể cả đã thuộc)
+      const freshAny = vocabList.filter(v => !assigned.has(v.id) && !excludeIds.has(v.id));
+      // Ưu tiên 3: Từ chưa thuộc ở các giai đoạn trước (nếu đã hết từ mới)
+      const unmasteredPool = vocabList.filter(v => !v.mastered && !excludeIds.has(v.id));
+
+      const pickedIds = [];
+      const pickedSet = new Set();
+
+      const addFrom = (arr, shuffle = false) => {
+        const src = shuffle ? [...arr].sort(() => Math.random() - 0.5) : arr;
+        for (const item of src) {
+          if (pickedIds.length >= goal) break;
+          if (!pickedSet.has(item.id)) {
+            pickedSet.add(item.id);
+            pickedIds.push(item.id);
+          }
+        }
+      };
+
+      // Lấy tuần tự ưu tiên từ mới nhất (GitHub/tùy chỉnh) trước, sau đó trộn phần còn lại
+      const customFresh = freshUnmastered.filter(v => v.level === 'Tùy chỉnh');
+      const otherFresh = freshUnmastered.filter(v => v.level !== 'Tùy chỉnh');
+      addFrom(customFresh, false);
+      addFrom(otherFresh, true);
+      if (pickedIds.length < goal) addFrom(freshAny, true);
+      if (pickedIds.length < goal) addFrom(unmasteredPool, true);
+      if (pickedIds.length < goal) addFrom(vocabList, true);
+
+      return pickedIds;
+    }
+
+    function ensureStagesInitialized(forceReset = false) {
+      const validIds = new Set(vocabList.map(v => v.id));
+      if (forceReset) {
+        stagesList = [];
+      } else {
+        stagesList = (stagesList || [])
+          .map((st, idx) => ({
+            dayNumber: st.dayNumber || (idx + 1),
+            date: st.date || getTodayKey(),
+            targetCount: st.targetCount || settings.dailyGoalCount || 8,
+            wordIds: (st.wordIds || []).filter(id => validIds.has(id))
+          }))
+          .filter(st => st.wordIds.length > 0);
+      }
+
+      const today = getTodayKey();
+      if (stagesList.length === 0) {
+        const goal = settings.dailyGoalCount || 8;
+        const picked = pickWordsForNewStage(goal);
+        stagesList.push({
+          dayNumber: 1,
+          date: today,
+          targetCount: goal,
+          wordIds: picked
+        });
+      } else {
+        // Nếu đã sang ngày lịch mới và còn từ mới chưa xếp vào giai đoạn, tự mở thêm Ngày tiếp theo
+        const latest = stagesList[stagesList.length - 1];
+        const assigned = getAllAssignedWordIds();
+        const hasFreshWords = vocabList.some(v => !assigned.has(v.id) && !v.mastered);
+        if (latest.date !== today && hasFreshWords) {
+          const goal = settings.dailyGoalCount || 8;
+          const nextNum = latest.dayNumber + 1;
+          stagesList.push({
+            dayNumber: nextNum,
+            date: today,
+            targetCount: goal,
+            wordIds: pickWordsForNewStage(goal)
+          });
+        }
+      }
+
+      const latestStage = stagesList[stagesList.length - 1];
+      if (!stagesList.some(s => s.dayNumber === selectedStageNumber)) {
+        selectedStageNumber = latestStage.dayNumber;
+      }
+
+      // Đồng bộ dailyIds với giai đoạn đang chọn để tương thích ngược
+      const activeSt = getActiveStage();
+      settings.dailyDate = activeSt ? activeSt.date : today;
+      settings.dailyIds = activeSt ? [...activeSt.wordIds] : [];
+      saveStages();
+      saveSettings();
+    }
+
+    function getActiveStage() {
+      return stagesList.find(s => s.dayNumber === selectedStageNumber) || stagesList[stagesList.length - 1] || null;
+    }
+
+    function getStageStats(stage) {
+      if (!stage) return { total: 0, learned: 0, unlearned: 0, words: [] };
+      const words = (stage.wordIds || [])
+        .map(id => vocabList.find(v => v.id === id))
+        .filter(Boolean);
+      const learned = words.filter(w => w.mastered).length;
+      return {
+        total: words.length,
+        learned,
+        unlearned: words.length - learned,
+        words
+      };
+    }
+
+    function createNextStage(customCount) {
+      const count = Math.max(1, Number(customCount) || settings.dailyGoalCount || 8);
+      settings.dailyGoalCount = count;
+      const lastNum = stagesList.length > 0 ? stagesList[stagesList.length - 1].dayNumber : 0;
+      const nextNum = lastNum + 1;
+      const wordIds = pickWordsForNewStage(count);
+
+      if (wordIds.length === 0) {
+        showToast('Kho từ vựng đang trống, hãy nạp thêm từ hoặc đồng bộ GitHub.', 'warning');
+        return null;
+      }
+
+      const newStage = {
+        dayNumber: nextNum,
+        date: getTodayKey(),
+        targetCount: count,
+        wordIds
+      };
+      stagesList.push(newStage);
+      selectedStageNumber = nextNum;
+      stageSubFilter = 'all';
+      settings.dailyIds = [...wordIds];
+      saveStages();
+      saveSettings();
+
+      updateStageSelectorUI();
+      updateDailyProgressUI();
+      renderVocabList();
+      if (wordIds.length > 0) selectWord(wordIds[0], false);
+      renderStagesModal();
+      showToast(`Đã tạo Giai đoạn Ngày ${nextNum} với ${wordIds.length} từ mới!`, 'success');
+      return newStage;
+    }
+
+    function topUpStageWithNewWords(dayNumber) {
+      const stage = stagesList.find(s => s.dayNumber === dayNumber);
+      if (!stage) return;
+      const assigned = getAllAssignedWordIds();
+      const fresh = vocabList.filter(v => !assigned.has(v.id));
+      if (fresh.length === 0) {
+        showToast('Không còn từ mới chưa xếp giai đoạn. Hãy bấm "Lấy thêm từ GitHub" trước nhé!', 'info');
+        return;
+      }
+      const addCount = Math.min(5, fresh.length);
+      const addedIds = fresh.slice(0, addCount).map(v => v.id);
+      stage.wordIds = [...stage.wordIds, ...addedIds];
+      stage.targetCount = stage.wordIds.length;
+      saveStages();
+      updateStageSelectorUI();
+      updateDailyProgressUI();
+      renderVocabList();
+      renderStagesModal();
+      showToast(`Đã bổ sung thêm ${addCount} từ mới vào Ngày ${dayNumber}!`, 'success');
+    }
+
+    function rerollCurrentStageUnlearned() {
+      const stage = getActiveStage();
+      if (!stage) return;
+      const stats = getStageStats(stage);
+      const learnedIds = stats.words.filter(w => w.mastered).map(w => w.id);
+      const oldUnlearnedSet = new Set(stats.words.filter(w => !w.mastered).map(w => w.id));
+      const needCount = Math.max(1, (stage.targetCount || settings.dailyGoalCount || 8) - learnedIds.length);
+
+      // Tạm bỏ các từ chưa học của giai đoạn này ra để bốc bộ mới không trùng
+      stage.wordIds = [...learnedIds];
+      const replacement = pickWordsForNewStage(needCount, oldUnlearnedSet);
+      stage.wordIds = [...learnedIds, ...replacement];
+      settings.dailyIds = [...stage.wordIds];
+      saveStages();
+      saveSettings();
+
+      updateStageSelectorUI();
+      updateDailyProgressUI();
+      renderVocabList();
+      if (replacement.length > 0) selectWord(replacement[0], false);
+      showToast(`Đã đổi ${replacement.length} từ chưa học mới cho Ngày ${stage.dayNumber}!`, 'success');
     }
 
     function ensureDailyPack(force = false) {
-      const today = getTodayKey();
-      const validIds = new Set(vocabList.map(v => v.id));
-      settings.dailyIds = (settings.dailyIds || []).filter(id => validIds.has(id));
-      settings.dailyCompletedIds = (settings.dailyCompletedIds || []).filter(id => validIds.has(id));
-
-      if (settings.dailyDate !== today || settings.dailyIds.length === 0 || force) {
-        settings.dailyDate = today;
-        settings.dailyCompletedIds = [];
-        const unmastered = vocabList.filter(v => !v.mastered);
-        const pool = unmastered.length >= settings.dailyGoalCount ? unmastered : vocabList;
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        settings.dailyIds = shuffled.slice(0, settings.dailyGoalCount).map(v => v.id);
-        saveSettings();
-      }
+      ensureStagesInitialized(force);
     }
 
     function showToast(message, type = 'info') {
@@ -1306,16 +1846,14 @@
         word.practiceCount = (word.practiceCount || 0) + 1;
         if (word.practiceCount >= 3 && !word.mastered) {
           word.mastered = true;
+          word.learnedAt = getTodayKey();
           showToast(`Xuất sắc! Bạn đã thuộc từ "${word.hanzi}" 🎉`, 'success');
         } else {
           showToast(`Hoàn thành luyện viết "${word.hanzi}"!`, 'success');
         }
-        if (settings.dailyIds.includes(word.id) && !settings.dailyCompletedIds.includes(word.id)) {
-          settings.dailyCompletedIds.push(word.id);
-          saveSettings();
-          updateDailyProgressUI();
-        }
         saveVocab();
+        updateStageSelectorUI();
+        updateDailyProgressUI();
         renderVocabList();
         renderCurrentWord();
       }
@@ -1336,6 +1874,63 @@
       return url;
     }
 
+    /**
+     * Tự động đọc file ./vocab.txt nằm chung thư mục với index.html trên GitHub Pages
+     */
+    async function syncFromLocalVocabFile(isAuto = false) {
+      const statusBox = document.getElementById('syncStatusBox');
+      if (window.location.protocol === 'file:') {
+        const msg = 'Đang mở file trực tiếp từ máy (file://). Hãy mở qua link GitHub Pages để web tự đọc ./vocab.txt.';
+        if (!isAuto) {
+          if (statusBox) statusBox.textContent = msg;
+          showToast(msg, 'warning');
+        }
+        return;
+      }
+
+      if (!isAuto && statusBox) {
+        statusBox.textContent = 'Đang kiểm tra file ./vocab.txt trên GitHub...';
+      }
+
+      try {
+        const res = await fetch(`./vocab.txt?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          if (res.status === 404) {
+            const msg = 'Chưa tìm thấy file vocab.txt cùng thư mục. Bạn chỉ cần tạo file vocab.txt trên GitHub để web tự nạp mỗi khi mở.';
+            if (statusBox) statusBox.textContent = msg;
+            if (!isAuto) showToast('Chưa thấy file vocab.txt trong kho GitHub của bạn.', 'warning');
+            return;
+          }
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const text = await res.text();
+        const parsed = parseExternalVocab(text);
+        if (parsed.length === 0) {
+          if (!isAuto) showToast('File vocab.txt hiện chưa có từ vựng hợp lệ.', 'warning');
+          return;
+        }
+
+        const { added, updated, skippedDupes } = applyImportedVocab(parsed, 'merge');
+        settings.lastSync = new Date().toLocaleString('vi-VN');
+        saveSettings();
+
+        const dupeNote = skippedDupes > 0 ? `, lọc bỏ ${skippedDupes} từ trùng` : '';
+        const msg = `Đã đọc vocab.txt: thêm mới ${added} từ, cập nhật ${updated} từ${dupeNote} (${settings.lastSync}).`;
+        if (statusBox) statusBox.textContent = msg;
+
+        if (!isAuto) {
+          showToast(msg, 'success');
+        } else if (added > 0 || updated > 0) {
+          showToast(`Tự cập nhật từ vocab.txt: +${added} từ mới${updated > 0 ? `, cập nhật ${updated} từ` : ''}!`, 'success');
+        }
+      } catch (err) {
+        const msg = `Không đọc được ./vocab.txt (${err.message}).`;
+        if (statusBox && !isAuto) statusBox.textContent = msg;
+        if (!isAuto) showToast(msg, 'error');
+      }
+    }
+
     async function syncFromOnlineUrl(rawUrl, isAuto = false) {
       const statusBox = document.getElementById('syncStatusBox');
       if (!rawUrl || !rawUrl.trim()) {
@@ -1354,20 +1949,23 @@
       try {
         const sep = normalizedUrl.includes('?') ? '&' : '?';
         const fetchUrl = `${normalizedUrl}${sep}_t=${Date.now()}`;
-        const res = await fetch(fetchUrl);
+        const res = await fetch(fetchUrl, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
 
         const parsed = parseExternalVocab(text);
         if (parsed.length === 0) throw new Error('Không tìm thấy từ vựng hợp lệ trong file.');
 
-        const { added, updated } = applyImportedVocab(parsed, 'merge');
+        const { added, updated, skippedDupes } = applyImportedVocab(parsed, 'merge');
         settings.lastSync = new Date().toLocaleString('vi-VN');
         saveSettings();
 
-        const msg = `Đồng bộ thành công! Thêm mới ${added} từ, cập nhật ${updated} từ (${settings.lastSync}).`;
+        const dupeNote = skippedDupes > 0 ? `, bỏ qua ${skippedDupes} từ trùng` : '';
+        const msg = `Đồng bộ thành công! Thêm mới ${added} từ, cập nhật ${updated} từ${dupeNote} (${settings.lastSync}).`;
         statusBox.textContent = msg;
-        showToast(msg, 'success');
+        if (!isAuto || added > 0 || updated > 0) {
+          showToast(msg, 'success');
+        }
       } catch (err) {
         const msg = `Lỗi đồng bộ: ${err.message}. Hãy kiểm tra link công khai hoặc kết nối mạng.`;
         statusBox.textContent = msg;
@@ -1378,9 +1976,36 @@
     function applyImportedVocab(items, mode = 'merge') {
       let added = 0;
       let updated = 0;
+      let skippedDupes = 0;
+
+      // 1) Khử trùng lặp ngay trong chính danh sách đầu vào
+      const dedupedMap = new Map();
+      for (const raw of items) {
+        const key = normalizeHanzi(raw.hanzi);
+        if (!key) continue;
+        if (dedupedMap.has(key)) {
+          skippedDupes++;
+          const prev = dedupedMap.get(key);
+          dedupedMap.set(key, {
+            hanzi: raw.hanzi.trim() || prev.hanzi,
+            pinyin: raw.pinyin || prev.pinyin,
+            meaning: raw.meaning || prev.meaning,
+            note: raw.note || prev.note,
+            audio: raw.audio || prev.audio,
+            level: raw.level || prev.level
+          });
+        } else {
+          dedupedMap.set(key, {
+            ...raw,
+            hanzi: raw.hanzi.trim()
+          });
+        }
+      }
+      const uniqueItems = Array.from(dedupedMap.values());
 
       if (mode === 'replace') {
-        vocabList = items.map(item => ({
+        const oldPinnedKeys = new Set(vocabList.filter(v => v.pinned).map(v => normalizeHanzi(v.hanzi)));
+        vocabList = uniqueItems.map(item => ({
           id: generateId(),
           hanzi: item.hanzi,
           pinyin: item.pinyin || '',
@@ -1388,6 +2013,7 @@
           note: item.note || '',
           audio: item.audio || '',
           level: item.level || 'Tùy chỉnh',
+          pinned: oldPinnedKeys.has(normalizeHanzi(item.hanzi)),
           mastered: false,
           practiceCount: 0
         }));
@@ -1395,17 +2021,26 @@
         selectedWordId = vocabList[0] ? vocabList[0].id : null;
         ensureDailyPack(true);
       } else {
-        for (const item of items) {
-          const existing = vocabList.find(v => v.hanzi === item.hanzi);
+        // Lưu theo thứ tự đảo ngược khi unshift để từ đầu file vẫn nằm trên cùng
+        const toAdd = [];
+        for (const item of uniqueItems) {
+          const itemKey = normalizeHanzi(item.hanzi);
+          const existing = vocabList.find(v => normalizeHanzi(v.hanzi) === itemKey);
           if (existing) {
-            if (item.pinyin) existing.pinyin = item.pinyin;
-            if (item.meaning) existing.meaning = item.meaning;
-            if (item.note) existing.note = item.note;
-            if (item.audio) existing.audio = item.audio;
-            if (item.level) existing.level = item.level;
-            updated++;
+            let changed = false;
+            if (item.pinyin && item.pinyin !== existing.pinyin) { existing.pinyin = item.pinyin; changed = true; }
+            if (item.meaning && item.meaning !== existing.meaning) { existing.meaning = item.meaning; changed = true; }
+            if (item.note && item.note !== existing.note) { existing.note = item.note; changed = true; }
+            if (item.audio && item.audio !== existing.audio) { existing.audio = item.audio; changed = true; }
+            if (item.level && item.level !== 'Tùy chỉnh' && item.level !== existing.level) { existing.level = item.level; changed = true; }
+
+            if (changed) {
+              updated++;
+            } else {
+              skippedDupes++;
+            }
           } else {
-            vocabList.unshift({
+            toAdd.push({
               id: generateId(),
               hanzi: item.hanzi,
               pinyin: item.pinyin || '',
@@ -1413,19 +2048,28 @@
               note: item.note || '',
               audio: item.audio || '',
               level: item.level || 'Tùy chỉnh',
+              pinned: false,
               mastered: false,
               practiceCount: 0
             });
             added++;
           }
         }
+        if (toAdd.length > 0) {
+          vocabList = [...toAdd, ...vocabList];
+        }
       }
 
       saveVocab();
+      ensureStagesInitialized(false);
+      updateStageSelectorUI();
       renderVocabList();
       renderCurrentWord();
       updateDailyProgressUI();
-      return { added, updated };
+      if (!document.getElementById('stagesModal').classList.contains('hidden')) {
+        renderStagesModal();
+      }
+      return { added, updated, skippedDupes };
     }
 
     /**
@@ -1559,8 +2203,16 @@
      */
     function getFilteredVocab() {
       const q = searchQuery.trim().toLowerCase();
-      return vocabList.filter(item => {
-        if (currentFilter === 'daily' && !settings.dailyIds.includes(item.id)) return false;
+      const activeStage = getActiveStage();
+      const activeStageSet = activeStage ? new Set(activeStage.wordIds || []) : new Set();
+
+      const filtered = vocabList.filter(item => {
+        if (currentFilter === 'daily') {
+          if (!activeStageSet.has(item.id)) return false;
+          if (stageSubFilter === 'learned' && !item.mastered) return false;
+          if (stageSubFilter === 'unlearned' && item.mastered) return false;
+        }
+        if (currentFilter === 'pinned' && !item.pinned) return false;
         if (currentFilter === 'unmastered' && item.mastered) return false;
         if (currentLevel !== 'ALL') {
           if (currentLevel === 'Tùy chỉnh') {
@@ -1579,10 +2231,23 @@
         }
         return true;
       });
+
+      // Luôn đưa các từ đã ghim lên đầu danh sách
+      return filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     }
 
     function getCurrentWord() {
       return vocabList.find(v => v.id === selectedWordId) || vocabList[0] || null;
+    }
+
+    function togglePinWord(id) {
+      const word = vocabList.find(v => v.id === id);
+      if (!word) return;
+      word.pinned = !word.pinned;
+      saveVocab();
+      renderVocabList();
+      renderCurrentWord();
+      showToast(word.pinned ? `Đã ghim từ "${word.hanzi}" lên đầu!` : `Đã bỏ ghim từ "${word.hanzi}".`, 'info');
     }
 
     function renderVocabList() {
@@ -1590,8 +2255,24 @@
       const filtered = getFilteredVocab();
       document.getElementById('vocabCountBadge').textContent = `${filtered.length} từ`;
 
+      // Cập nhật số lượng từ đang ghim trên tab "Đã ghim"
+      // Chỉ hiện thanh chọn giai đoạn & nút Đổi bộ khi đang ở tab Giai đoạn
+      const stageBar = document.getElementById('stageSelectorBar');
+      if (stageBar) {
+        stageBar.classList.toggle('hidden', currentFilter !== 'daily');
+      }
+      const btnRefreshDaily = document.getElementById('btnRefreshDaily');
+      if (btnRefreshDaily) {
+        btnRefreshDaily.classList.toggle('hidden', currentFilter !== 'daily');
+      }
+
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 px-4 text-stone-400 text-sm">Không có từ vựng nào phù hợp.</div>`;
+        const emptyMsg = currentFilter === 'pinned'
+          ? 'Chưa có từ nào được ghim. Chạm biểu tượng ghim để lưu từ quan trọng.'
+          : currentFilter === 'daily' && stageSubFilter === 'unlearned'
+            ? 'Tuyệt vời! Bạn đã học xong hết từ trong giai đoạn này 🎉 Hãy bấm "+ Ngày mới" để học tiếp.'
+            : 'Không có từ vựng nào phù hợp.';
+        container.innerHTML = `<div class="text-center py-10 px-4 text-stone-400 text-sm">${emptyMsg}</div>`;
         return;
       }
 
@@ -1601,35 +2282,53 @@
 
       container.innerHTML = filtered.map(item => {
         const isActive = item.id === selectedWordId;
+        const pinBtnClass = item.pinned
+          ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50'
+          : 'text-stone-400 hover:text-amber-500 hover:bg-stone-100 dark:hover:bg-stone-800';
         return `
           <div data-id="${item.id}" class="vocab-item group flex items-center justify-between gap-2 p-2.5 rounded-xl cursor-pointer transition border ${
             isActive
               ? 'bg-cinnabar/10 border-cinnabar/50 dark:bg-cinnabar/20'
-              : 'bg-transparent border-transparent hover:bg-stone-100 dark:hover:bg-stone-800/70'
+              : item.pinned
+                ? 'bg-amber-50/40 dark:bg-amber-900/10 border-amber-200/60 dark:border-amber-800/40 hover:bg-amber-50/80 dark:hover:bg-amber-900/20'
+                : 'bg-transparent border-transparent hover:bg-stone-100 dark:hover:bg-stone-800/70'
           }">
             <div class="flex items-center gap-3 min-w-0">
               <div class="font-hanzi text-2xl font-bold text-stone-900 dark:text-stone-100 shrink-0 w-14 text-center">
                 ${escapeHtml(item.hanzi)}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-semibold text-cinnabar truncate">${escapeHtml(item.pinyin)}</span>
+                  ${item.pinned ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold">Ghim</span>' : ''}
                   ${item.mastered ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold">Đã thuộc</span>' : ''}
                 </div>
                 <p class="text-xs text-stone-600 dark:text-stone-300 truncate">${escapeHtml(item.meaning || 'Chưa có nghĩa')}</p>
               </div>
             </div>
-            <button data-play="${item.id}" title="Nghe phát âm" class="list-play-btn p-2 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-            </button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button data-pin="${item.id}" title="${item.pinned ? 'Bỏ ghim từ này' : 'Ghim từ này'}" class="list-pin-btn p-2 rounded-lg transition ${pinBtnClass}">
+                <svg class="w-4 h-4" fill="${item.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </button>
+              <button data-play="${item.id}" title="Nghe phát âm" class="list-play-btn p-2 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
 
       container.querySelectorAll('.vocab-item').forEach(el => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('.list-play-btn')) return;
+          if (e.target.closest('.list-play-btn') || e.target.closest('.list-pin-btn')) return;
           selectWord(el.dataset.id);
+        });
+      });
+
+      container.querySelectorAll('.list-pin-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePinWord(btn.dataset.pin);
         });
       });
 
@@ -1663,6 +2362,21 @@
       document.getElementById('currentWordMeaning').textContent = word.meaning || '';
       document.getElementById('currentWordNote').textContent = word.note || '';
       document.getElementById('practiceCountBadge').textContent = `Đã luyện: ${word.practiceCount || 0} lần`;
+
+      const btnP = document.getElementById('btnTogglePin');
+      const txtP = document.getElementById('pinBtnText');
+      if (btnP && txtP) {
+        const pinSvg = btnP.querySelector('svg');
+        if (word.pinned) {
+          btnP.className = 'flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-xs sm:text-sm font-semibold transition active:scale-95 shadow-sm';
+          txtP.textContent = 'Đã ghim';
+          if (pinSvg) pinSvg.setAttribute('fill', 'currentColor');
+        } else {
+          btnP.className = 'flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs sm:text-sm font-semibold transition active:scale-95';
+          txtP.textContent = 'Ghim từ';
+          if (pinSvg) pinSvg.setAttribute('fill', 'none');
+        }
+      }
 
       const btnM = document.getElementById('btnToggleMastered');
       const txtM = document.getElementById('masteredBtnText');
@@ -1698,17 +2412,294 @@
     }
 
     function updateDailyProgressUI() {
-      const total = Math.max(settings.dailyIds.length, 1);
-      const done = settings.dailyCompletedIds.filter(id => settings.dailyIds.includes(id)).length;
-      document.getElementById('dailyProgressBar').style.width = `${Math.min(100, Math.round((done / total) * 100))}%`;
-      document.getElementById('dailyProgressText').textContent = `${done}/${settings.dailyIds.length}`;
+      const stage = getActiveStage();
+      const stats = getStageStats(stage);
+      const total = Math.max(stats.total, 1);
+      const pct = Math.min(100, Math.round((stats.learned / total) * 100));
+
+      const labelEl = document.getElementById('stageProgressLabel');
+      if (labelEl) {
+        labelEl.textContent = stage ? `Ngày ${stage.dayNumber}:` : 'Giai đoạn:';
+      }
+      document.getElementById('dailyProgressBar').style.width = `${pct}%`;
+      document.getElementById('dailyProgressText').textContent = `${stats.learned}/${stats.total}`;
+
+      const miniEl = document.getElementById('stageMiniSummary');
+      if (miniEl) {
+        miniEl.textContent = `${stats.learned}/${stats.total} đã học`;
+      }
+    }
+
+    function updateStageSelectorUI() {
+      const select = document.getElementById('stageSelect');
+      if (!select) return;
+      select.innerHTML = stagesList.map(st => {
+        const stats = getStageStats(st);
+        const doneMark = stats.total > 0 && stats.learned === stats.total ? ' ✓' : '';
+        return `<option value="${st.dayNumber}" ${st.dayNumber === selectedStageNumber ? 'selected' : ''}>Ngày ${st.dayNumber} (${formatDateVi(st.date)}) — ${stats.learned}/${stats.total} từ${doneMark}</option>`;
+      }).join('');
+
+      document.querySelectorAll('.stage-sub-btn').forEach(btn => {
+        const active = btn.dataset.stsub === stageSubFilter;
+        btn.className = active
+          ? 'stage-sub-btn px-2 py-0.5 rounded-md font-semibold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+          : 'stage-sub-btn px-2 py-0.5 rounded-md font-semibold text-stone-500 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700';
+      });
+    }
+
+    function renderStagesModal() {
+      if (!currentUser) return;
+      const userTag = document.getElementById('stagesModalUserTag');
+      if (userTag) userTag.textContent = `${currentUser.username} (${currentUser.displayName})`;
+
+      const totalWords = vocabList.length;
+      const learnedWords = vocabList.filter(v => v.mastered).length;
+      const unlearnedWords = totalWords - learnedWords;
+      const assigned = getAllAssignedWordIds();
+      const unassignedWords = vocabList.filter(v => !assigned.has(v.id)).length;
+
+      document.getElementById('statTotalWords').textContent = totalWords;
+      document.getElementById('statLearnedWords').textContent = learnedWords;
+      document.getElementById('statUnlearnedWords').textContent = unlearnedWords;
+      document.getElementById('statUnassignedWords').textContent = unassignedWords;
+
+      const countSel = document.getElementById('stageWordCountSelect');
+      if (countSel) {
+        const val = String(settings.dailyGoalCount || 8);
+        if ([...countSel.options].some(o => o.value === val)) countSel.value = val;
+      }
+
+      const container = document.getElementById('stagesTimelineContainer');
+      if (!container) return;
+
+      // Hiển thị giai đoạn mới nhất lên trên cùng để dễ theo dõi
+      const ordered = [...stagesList].reverse();
+      container.innerHTML = ordered.map(st => {
+        const stats = getStageStats(st);
+        const pct = stats.total > 0 ? Math.round((stats.learned / stats.total) * 100) : 0;
+        const isSelected = st.dayNumber === selectedStageNumber;
+        const learnedList = stats.words.filter(w => w.mastered);
+        const unlearnedList = stats.words.filter(w => !w.mastered);
+
+        const renderChip = (w, isLearned) => `
+          <button data-jump-word="${w.id}" data-jump-stage="${st.dayNumber}" title="${escapeHtml(w.pinyin)} — ${escapeHtml(w.meaning)} (Nhấn để luyện viết)" class="stage-word-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition active:scale-95 ${
+            isLearned
+              ? 'bg-emerald-50 dark:bg-emerald-900/25 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100'
+              : 'bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-cinnabar'
+          }">
+            <span class="font-hanzi text-sm font-bold">${escapeHtml(w.hanzi)}</span>
+            <span class="text-[10px] opacity-75">${escapeHtml(w.meaning)}</span>
+          </button>
+        `;
+
+        return `
+          <div class="p-4 rounded-2xl border transition ${
+            isSelected
+              ? 'bg-cinnabar/[0.04] dark:bg-cinnabar/10 border-cinnabar/50'
+              : 'bg-white dark:bg-stone-900/40 border-stone-200 dark:border-stone-800'
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-bold">Ngày ${st.dayNumber}</span>
+                <span class="text-xs text-stone-500 dark:text-stone-400 font-medium">${formatDateVi(st.date)}</span>
+                <span class="text-xs font-bold ${pct === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-700 dark:text-stone-200'}">
+                  ${stats.learned}/${stats.total} từ đã học (${pct}%)
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-select-stage="${st.dayNumber}" data-sub="all" class="stage-action-btn px-2.5 py-1 rounded-lg bg-cinnabar text-white text-[11px] font-semibold hover:opacity-90 transition active:scale-95">
+                  Học Ngày ${st.dayNumber}
+                </button>
+                ${stats.unlearned > 0 ? `
+                  <button data-select-stage="${st.dayNumber}" data-sub="unlearned" class="stage-action-btn px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[11px] font-semibold hover:bg-amber-200 transition active:scale-95">
+                    Ôn ${stats.unlearned} từ chưa học
+                  </button>
+                ` : ''}
+                <button data-topup-stage="${st.dayNumber}" class="stage-topup-btn px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-[11px] font-semibold transition active:scale-95">
+                  + Thêm từ
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden mb-3">
+              <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+
+            <!-- Unlearned & Learned Word Lists -->
+            <div class="space-y-2.5">
+              <div>
+                <p class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mb-1.5">Chưa học (${unlearnedList.length} từ):</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${unlearnedList.length > 0 ? unlearnedList.map(w => renderChip(w, false)).join('') : '<span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Đã hoàn thành hết các từ của giai đoạn này ✓</span>'}
+                </div>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mb-1.5">Đã học (${learnedList.length} từ):</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${learnedList.length > 0 ? learnedList.map(w => renderChip(w, true)).join('') : '<span class="text-xs text-stone-400">Chưa có từ nào được đánh dấu đã học.</span>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.stage-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedStageNumber = Number(btn.dataset.selectStage);
+          stageSubFilter = btn.dataset.sub || 'all';
+          currentFilter = 'daily';
+          syncFilterTabsUI();
+          updateStageSelectorUI();
+          updateDailyProgressUI();
+          renderVocabList();
+          const list = getFilteredVocab();
+          if (list.length > 0) selectWord(list[0].id, false);
+          document.getElementById('stagesModal').classList.add('hidden');
+        });
+      });
+
+      container.querySelectorAll('.stage-topup-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          topUpStageWithNewWords(Number(btn.dataset.topupStage));
+        });
+      });
+
+      container.querySelectorAll('.stage-word-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedStageNumber = Number(btn.dataset.jumpStage);
+          stageSubFilter = 'all';
+          currentFilter = 'daily';
+          syncFilterTabsUI();
+          updateStageSelectorUI();
+          updateDailyProgressUI();
+          selectWord(btn.dataset.jumpWord, true);
+          document.getElementById('stagesModal').classList.add('hidden');
+        });
+      });
+    }
+
+    function syncFilterTabsUI() {
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        const active = t.dataset.filter === currentFilter;
+        t.className = `filter-tab flex-1 py-1.5 px-1 rounded-lg transition ${
+          active ? 'bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white' : 'text-stone-600 dark:text-stone-400'
+        }`;
+      });
     }
 
     /**
      * =========================================================================
-     * 8. CẬP NHẬT UI THEO CÀI ĐẶT & SỰ KIỆN
+     * 8. QUẢN LÝ ĐĂNG NHẬP & CẬP NHẬT UI THEO TÀI KHOẢN
      * =========================================================================
      */
+    function updateAccountUI() {
+      const area = document.getElementById('headerUserArea');
+      const avatar = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      const overlay = document.getElementById('authOverlay');
+
+      if (!currentUser) {
+        if (area) {
+          area.classList.add('hidden');
+          area.classList.remove('flex');
+        }
+        if (overlay) overlay.classList.remove('hidden');
+        return;
+      }
+
+      if (area) {
+        area.classList.remove('hidden');
+        area.classList.add('flex');
+      }
+      if (avatar) {
+        avatar.textContent = currentUser.avatar;
+        avatar.className = `w-6 h-6 rounded-lg ${currentUser.avatarBg} text-white text-[11px] font-bold flex items-center justify-center shrink-0`;
+      }
+      if (nameEl) nameEl.textContent = currentUser.username;
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function syncControlsWithSettings() {
+      document.getElementById('chkAutoSpeak').checked = !!settings.autoSpeak;
+      document.getElementById('brushSizeSlider').value = settings.brushSize;
+      document.getElementById('brushSizeVal').textContent = settings.brushSize;
+      const safeOpacity = Math.max(20, Math.min(100, Number(settings.inkOpacity) || 100));
+      document.getElementById('inkOpacitySlider').value = safeOpacity;
+      document.getElementById('inkOpacityVal').textContent = `${safeOpacity}%`;
+      document.getElementById('traceModeSelect').value = settings.traceMode || 'char';
+
+      document.querySelectorAll('.ink-color-btn').forEach(btn => {
+        const isSelected = btn.dataset.color === settings.inkColor;
+        btn.classList.toggle('ring-2', isSelected);
+        btn.classList.toggle('ring-offset-2', isSelected);
+        btn.classList.toggle('ring-cinnabar', isSelected);
+        btn.classList.toggle('dark:ring-offset-stone-800', isSelected);
+      });
+    }
+
+    function activateUserSession(username, showWelcomeToast = false) {
+      const account = ACCOUNTS[username];
+      if (!account) return;
+      currentUser = account;
+      try { localStorage.setItem(SESSION_KEY, account.username); } catch (_) {}
+
+      stopAllAudio();
+      clearFreehandCanvas();
+      loadUserData(account.username);
+      updateAccountUI();
+      syncControlsWithSettings();
+
+      applyTheme();
+      applyWorkspaceExpansion();
+      applyGridType();
+      applyCalligraphyModeUI();
+      applyStylusOnlyUI();
+      updateUndoRedoUI();
+
+      currentFilter = 'daily';
+      syncFilterTabsUI();
+      updateStageSelectorUI();
+      updateDailyProgressUI();
+
+      renderVocabList();
+      const filtered = getFilteredVocab();
+      if (filtered.length > 0 && !selectedWordId) {
+        selectedWordId = filtered[0].id;
+      }
+      renderCurrentWord();
+      applyWritingMode();
+
+      if (showWelcomeToast) {
+        showToast(`Xin chào ${account.displayName} (${account.username})!`, 'success');
+      }
+
+      if (settings.autoSyncLocal !== false) {
+        syncFromLocalVocabFile(true);
+      }
+      if (settings.autoSync && settings.syncUrl) {
+        syncFromOnlineUrl(settings.syncUrl, true);
+      }
+    }
+
+    function logoutUser() {
+      stopAllAudio();
+      clearFreehandCanvas();
+      currentUser = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+      document.getElementById('managerModal').classList.add('hidden');
+      document.getElementById('stagesModal').classList.add('hidden');
+
+      const pwdInput = document.getElementById('loginPassword');
+      const errBox = document.getElementById('loginErrorBox');
+      if (pwdInput) pwdInput.value = '';
+      if (errBox) errBox.classList.add('hidden');
+      updateAccountUI();
+      showToast('Đã đăng xuất. Vui lòng chọn tài khoản để tiếp tục.', 'info');
+    }
+
     function applyTheme() {
       document.documentElement.classList.toggle('dark', !!settings.darkMode);
       if (settings.writingMode === 'stroke') initHanziWriter();
@@ -1849,6 +2840,161 @@
     }
 
     function bindEvents() {
+      // ===== ĐĂNG NHẬP / ĐĂNG XUẤT =====
+      document.querySelectorAll('.quick-account-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uname = btn.dataset.quickUser;
+          const userInput = document.getElementById('loginUsername');
+          const pwdInput = document.getElementById('loginPassword');
+          userInput.value = uname;
+          document.querySelectorAll('.quick-account-btn').forEach(b => {
+            const active = b.dataset.quickUser === uname;
+            b.classList.toggle('border-cinnabar', active);
+            b.classList.toggle('ring-2', active);
+            b.classList.toggle('ring-cinnabar/25', active);
+          });
+          document.getElementById('loginErrorBox').classList.add('hidden');
+          pwdInput.focus();
+        });
+      });
+
+      document.getElementById('btnToggleLoginPwd').addEventListener('click', () => {
+        const pwdInput = document.getElementById('loginPassword');
+        const eyeClosed = document.getElementById('eyeIconClosed');
+        const eyeOpen = document.getElementById('eyeIconOpen');
+        const isHidden = pwdInput.type === 'password';
+        pwdInput.type = isHidden ? 'text' : 'password';
+        pwdInput.style.webkitTextSecurity = isHidden ? 'none' : 'disc';
+        eyeClosed.classList.toggle('hidden', isHidden);
+        eyeOpen.classList.toggle('hidden', !isHidden);
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById('loginUsername').value.trim().toUpperCase();
+        const rawPwd = document.getElementById('loginPassword').value;
+        const errBox = document.getElementById('loginErrorBox');
+
+        if (!ACCOUNTS[rawUser]) {
+          errBox.textContent = 'Tài khoản không tồn tại. Vui lòng dùng NGUYENTHETRUNG hoặc PHAMHUUNHAN.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (rawPwd !== TEMP_PASSWORD) {
+          errBox.textContent = 'Mật khẩu chưa chính xác. Vui lòng kiểm tra chữ hoa/thường rồi thử lại.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        errBox.classList.add('hidden');
+        document.getElementById('loginPassword').value = '';
+        activateUserSession(rawUser, true);
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', logoutUser);
+
+      // ===== LỘ TRÌNH GIAI ĐOẠN (STAGES MODAL & SIDEBAR) =====
+      const stagesModal = document.getElementById('stagesModal');
+      const openStagesModal = () => {
+        renderStagesModal();
+        stagesModal.classList.remove('hidden');
+      };
+      document.getElementById('btnOpenStages').addEventListener('click', openStagesModal);
+      document.getElementById('btnOpenStagesTop').addEventListener('click', openStagesModal);
+      document.getElementById('btnCloseStages').addEventListener('click', () => stagesModal.classList.add('hidden'));
+      stagesModal.addEventListener('click', (e) => { if (e.target === stagesModal) stagesModal.classList.add('hidden'); });
+
+      document.getElementById('stageSelect').addEventListener('change', (e) => {
+        selectedStageNumber = Number(e.target.value);
+        updateStageSelectorUI();
+        updateDailyProgressUI();
+        renderVocabList();
+        const list = getFilteredVocab();
+        if (list.length > 0) selectWord(list[0].id, false);
+      });
+
+      document.querySelectorAll('.stage-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stageSubFilter = btn.dataset.stsub;
+          updateStageSelectorUI();
+          renderVocabList();
+        });
+      });
+
+      document.getElementById('btnQuickNewStage').addEventListener('click', () => {
+        createNextStage(settings.dailyGoalCount || 8);
+      });
+
+      document.getElementById('btnCreateNextStage').addEventListener('click', () => {
+        const count = Number(document.getElementById('stageWordCountSelect').value) || 8;
+        createNextStage(count);
+      });
+
+      document.getElementById('stageWordCountSelect').addEventListener('change', (e) => {
+        settings.dailyGoalCount = Number(e.target.value) || 8;
+        saveSettings();
+      });
+
+      document.getElementById('btnPullGithubInStages').addEventListener('click', async () => {
+        if (settings.syncUrl && settings.syncUrl.trim()) {
+          await syncFromOnlineUrl(settings.syncUrl, false);
+        } else {
+          await syncFromLocalVocabFile(false);
+        }
+        renderStagesModal();
+      });
+
+      // Xuất / Nạp hồ sơ cá nhân theo tài khoản
+      document.getElementById('btnExportUserProfile').addEventListener('click', () => {
+        if (!currentUser) return;
+        const payload = {
+          version: '4.2',
+          username: currentUser.username,
+          exportedAt: new Date().toISOString(),
+          vocabList,
+          stagesList,
+          settings
+        };
+        downloadTextFile(
+          `hoso_${currentUser.username.toLowerCase()}_${getTodayKey()}.json`,
+          JSON.stringify(payload, null, 2),
+          'application/json'
+        );
+        showToast(`Đã xuất hồ sơ học tập của ${currentUser.username}!`, 'success');
+      });
+
+      document.getElementById('inputImportUserProfile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file || !currentUser) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data.vocabList) || !Array.isArray(data.stagesList)) {
+              throw new Error('File không đúng định dạng hồ sơ v4.2');
+            }
+            vocabList = data.vocabList;
+            stagesList = data.stagesList;
+            if (data.settings) settings = { ...createDefaultSettings(), ...data.settings };
+            deduplicateVocabList();
+            saveVocab();
+            saveStages();
+            saveSettings();
+            ensureStagesInitialized(false);
+            updateStageSelectorUI();
+            updateDailyProgressUI();
+            renderVocabList();
+            renderCurrentWord();
+            renderStagesModal();
+            showToast(`Đã khôi phục hồ sơ cho ${currentUser.username}!`, 'success');
+          } catch (err) {
+            showToast(`Lỗi nạp hồ sơ: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
       document.getElementById('btnToggleTheme').addEventListener('click', () => {
         settings.darkMode = !settings.darkMode;
         saveSettings();
@@ -1863,12 +3009,7 @@
       document.querySelectorAll('.filter-tab').forEach(tab => {
         tab.addEventListener('click', () => {
           currentFilter = tab.dataset.filter;
-          document.querySelectorAll('.filter-tab').forEach(t => {
-            const active = t.dataset.filter === currentFilter;
-            t.className = `filter-tab flex-1 py-1.5 rounded-lg transition ${
-              active ? 'bg-white dark:bg-stone-700 shadow-sm text-stone-900 dark:text-white' : 'text-stone-600 dark:text-stone-400'
-            }`;
-          });
+          syncFilterTabsUI();
           renderVocabList();
         });
       });
@@ -1876,6 +3017,10 @@
       document.getElementById('levelFilter').addEventListener('change', (e) => {
         currentLevel = e.target.value;
         renderVocabList();
+      });
+
+      document.getElementById('btnRefreshDaily').addEventListener('click', () => {
+        rerollCurrentStageUnlearned();
       });
 
       // Audio buttons
@@ -1889,16 +3034,19 @@
         saveSettings();
       });
 
+      document.getElementById('btnTogglePin').addEventListener('click', () => {
+        const word = getCurrentWord();
+        if (word) togglePinWord(word.id);
+      });
+
       document.getElementById('btnToggleMastered').addEventListener('click', () => {
         const word = getCurrentWord();
         if (!word) return;
         word.mastered = !word.mastered;
-        if (word.mastered && settings.dailyIds.includes(word.id) && !settings.dailyCompletedIds.includes(word.id)) {
-          settings.dailyCompletedIds.push(word.id);
-          saveSettings();
-          updateDailyProgressUI();
-        }
+        word.learnedAt = word.mastered ? getTodayKey() : null;
         saveVocab();
+        updateStageSelectorUI();
+        updateDailyProgressUI();
         renderVocabList();
         renderCurrentWord();
       });
@@ -2028,9 +3176,13 @@
 
       // Phím tắt toàn cục Ctrl+Z / Cmd+Z (Hoàn tác) & Ctrl+Y / Ctrl+Shift+Z (Làm lại) cho chế độ Viết tự do
       window.addEventListener('keydown', (e) => {
-        if (settings.writingMode !== 'freehand') return;
+        if (!currentUser || settings.writingMode !== 'freehand') return;
         const modalEl = document.getElementById('managerModal');
-        if (modalEl && !modalEl.classList.contains('hidden')) return;
+        const stagesEl = document.getElementById('stagesModal');
+        const authEl = document.getElementById('authOverlay');
+        if ((modalEl && !modalEl.classList.contains('hidden')) ||
+            (stagesEl && !stagesEl.classList.contains('hidden')) ||
+            (authEl && !authEl.classList.contains('hidden'))) return;
 
         const target = e.target;
         const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
@@ -2056,6 +3208,7 @@
       // Modal
       const modal = document.getElementById('managerModal');
       document.getElementById('btnOpenManager').addEventListener('click', () => {
+        document.getElementById('chkAutoSyncLocal').checked = settings.autoSyncLocal !== false;
         document.getElementById('syncUrlInput').value = settings.syncUrl || '';
         document.getElementById('chkAutoSync').checked = !!settings.autoSync;
         document.getElementById('audioEngineSelect').value = settings.audioEngine || 'online';
@@ -2082,7 +3235,15 @@
         });
       });
 
-      // Sync Online
+      // Sync Online & Local GitHub vocab.txt
+      document.getElementById('chkAutoSyncLocal').addEventListener('change', (e) => {
+        settings.autoSyncLocal = e.target.checked;
+        saveSettings();
+      });
+      document.getElementById('btnSyncLocalNow').addEventListener('click', () => {
+        syncFromLocalVocabFile(false);
+      });
+
       document.getElementById('btnSyncNow').addEventListener('click', () => {
         settings.syncUrl = document.getElementById('syncUrlInput').value.trim();
         settings.autoSync = document.getElementById('chkAutoSync').checked;
@@ -2098,7 +3259,7 @@
       // Download Sample TXT with audio links
       document.getElementById('btnDownloadSampleTxt').addEventListener('click', () => {
         const sampleContent = [
-          '# File mẫu cập nhật từ vựng cho HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.0',
+          '# File mẫu cập nhật từ vựng cho HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.2',
           '# Định dạng: Hán tự | Pinyin | Nghĩa tiếng Việt | Ghi chú | Link âm thanh',
           '早上好 | zǎoshang hǎo | Chào buổi sáng | Tảo thượng hảo | https://dict.youdao.com/dictvoice?audio=%E6%97%A9%E4%B8%8A%E5%A5%BD&le=zh',
           '图书馆 | túshūguǎn | Thư viện | Đồ thư quán | https://dict.youdao.com/dictvoice?audio=%E5%9B%BE%E4%B9%A6%E9%A6%86&le=zh',
@@ -2122,11 +3283,12 @@
             showToast('Không đọc được từ vựng hợp lệ từ file này.', 'error');
             return;
           }
-          const { added, updated } = applyImportedVocab(parsed, mode);
+          const { added, updated, skippedDupes } = applyImportedVocab(parsed, mode);
+          const dupeNote = skippedDupes > 0 ? ` (bỏ qua ${skippedDupes} từ trùng)` : '';
           showToast(
             mode === 'replace'
-              ? `Đã thay thế toàn bộ bằng ${added} từ vựng mới!`
-              : `Đã thêm ${added} từ mới, cập nhật ${updated} từ!`,
+              ? `Đã thay thế toàn bộ bằng ${added} từ vựng mới${dupeNote}!`
+              : `Đã thêm ${added} từ mới, cập nhật ${updated} từ${dupeNote}!`,
             'success'
           );
         };
@@ -2142,9 +3304,10 @@
           showToast('Vui lòng dán ít nhất 1 dòng từ vựng hợp lệ.', 'warning');
           return;
         }
-        const { added, updated } = applyImportedVocab(parsed, 'merge');
+        const { added, updated, skippedDupes } = applyImportedVocab(parsed, 'merge');
         document.getElementById('bulkInput').value = '';
-        showToast(`Đã nạp ${added} từ mới, cập nhật ${updated} từ!`, 'success');
+        const dupeNote = skippedDupes > 0 ? `, lọc ${skippedDupes} từ trùng` : '';
+        showToast(`Đã nạp ${added} từ mới, cập nhật ${updated} từ${dupeNote}!`, 'success');
       });
 
       // Audio Engine Setting
@@ -2157,7 +3320,7 @@
       // Export TXT & JSON
       document.getElementById('btnExportTxt').addEventListener('click', () => {
         const lines = [
-          '# HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.0 - Kho từ vựng xuất ra',
+          '# HOCTIENGTRUNGCUNGTRUNG\'SGEMINI v4.2 - Kho từ vựng xuất ra',
           '# Hán tự | Pinyin | Nghĩa | Ghi chú | Link âm thanh'
         ];
         for (const v of vocabList) {
@@ -2178,13 +3341,16 @@
         vocabList.forEach(v => {
           v.mastered = false;
           v.practiceCount = 0;
+          v.learnedAt = null;
         });
-        ensureDailyPack(true);
+        selectedStageNumber = 1;
+        ensureStagesInitialized(true);
         saveVocab();
+        updateStageSelectorUI();
         renderVocabList();
         renderCurrentWord();
         updateDailyProgressUI();
-        showToast('Đã đặt lại toàn bộ tiến độ học.', 'info');
+        showToast(`Đã đặt lại tiến độ học của ${currentUser ? currentUser.username : 'tài khoản'} về Ngày 1.`, 'info');
       });
     }
 
@@ -2202,24 +3368,16 @@
      * =========================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
-      loadData();
       initFreehandCanvas();
       bindEvents();
 
-      applyTheme();
-      applyWorkspaceExpansion();
-      applyGridType();
-      applyCalligraphyModeUI();
-      applyStylusOnlyUI();
-      updateUndoRedoUI();
-      updateDailyProgressUI();
+      let savedUsername = null;
+      try { savedUsername = localStorage.getItem(SESSION_KEY); } catch (_) {}
 
-      renderVocabList();
-      renderCurrentWord();
-      applyWritingMode();
-
-      if (settings.autoSync && settings.syncUrl) {
-        syncFromOnlineUrl(settings.syncUrl, true);
+      if (savedUsername && ACCOUNTS[savedUsername]) {
+        activateUserSession(savedUsername, false);
+      } else {
+        updateAccountUI();
       }
     });
   </script>
